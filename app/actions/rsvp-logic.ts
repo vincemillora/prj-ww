@@ -82,12 +82,14 @@ export function validateRsvpParty(
       success: false,
       state: {
         ok: false,
-        fieldErrors: { adults: "How many adults are attending?" },
+        fieldErrors: { adults: "How many guests are coming?" },
       },
     };
   }
 
-  if (input.adults + input.kids > maxGuests) {
+  // The form asks for one head-count (posted as `adults`) and no longer has a
+  // kids count, so `kids` is ignored here and always stored as 0.
+  if (input.adults > maxGuests) {
     return {
       success: false,
       state: {
@@ -97,10 +99,10 @@ export function validateRsvpParty(
     };
   }
 
-  const expectedAdults = input.adults - 1;
+  // One named companion per seat beyond the invitee, all of kind "adult".
+  const expectedCompanions = input.adults - 1;
   const gotAdults = companions.filter((companion) => companion.kind === "adult").length;
-  const gotKids = companions.filter((companion) => companion.kind === "kid").length;
-  if (gotAdults !== expectedAdults || gotKids !== input.kids) {
+  if (gotAdults !== expectedCompanions || companions.length !== expectedCompanions) {
     return {
       success: false,
       state: {
@@ -114,7 +116,7 @@ export function validateRsvpParty(
     success: true,
     data: {
       adults: input.adults,
-      kids: input.kids,
+      kids: 0,
       dietary: input.dietary,
       dietaryOther: input.dietaryOther ?? null,
       companions,

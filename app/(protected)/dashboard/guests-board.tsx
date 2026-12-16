@@ -135,7 +135,7 @@ export function GuestsBoard({
           widens. */}
       <div className="relative flex flex-col gap-3 md:hidden">
         <div className="relative z-1 flex flex-col gap-3">
-        <ColumnStats size="sm" cards={byStatus[tab]} showCounts={tab === "going"} />
+        <ColumnStats size="sm" cards={byStatus[tab]} />
         {byStatus[tab].length === 0 ? (
           <div className="py-8 text-center text-xs text-ink-faint italic">
             {filterActive ? "No matches" : "No guests here yet"}

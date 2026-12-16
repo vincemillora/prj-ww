@@ -7,9 +7,7 @@ import { OpeningBackdrop } from '@/components/letter/opening-backdrop';
 // import { Prenup } from '@/components/letter/prenup';
 import { DayItself } from '@/components/letter/day-itself';
 import { Location } from '@/components/letter/location';
-// Hotels is parked while its listings are placeholders — kept in
-// components/letter/hotels.tsx for reuse later, intentionally not mounted here.
-// import { Hotels } from '@/components/letter/hotels';
+import { Hotels } from '@/components/letter/hotels';
 import { Rsvp } from '@/components/letter/rsvp';
 import { Gifts } from '@/components/letter/gifts';
 import { Faq } from '@/components/letter/faq';
@@ -53,8 +51,7 @@ export function WeddingLetter({ searchParams }: { searchParams: SearchParams }) 
          that file is now a pair of exports rather than a section. */}
       <DayItself />
       <Location />
-      {/* <Hotels /> parked here — reinsert once the real places to stay are
-          confirmed. */}
+      <Hotels />
       <Rsvp searchParams={searchParams} />
       <div className="bg-paper">
         <FloralBorderPeonies />

@@ -47,7 +47,7 @@ function checkPartyCounts(
     ctx.addIssue({
       code: 'custom',
       path: ['partySize'],
-      message: 'A party marked Going needs at least 1 adult or kid.',
+      message: 'A party marked Going needs at least 1 guest.',
     });
   }
 }
@@ -90,6 +90,8 @@ export type GuestUpdateInput = z.infer<typeof guestUpdateSchema>;
 export const rsvpResponseSchema = z.object({
   token: z.string().trim().min(1),
   status: z.enum(['going', 'not_going']),
+  // `adults` carries the party's single head-count ("Guests" on the form);
+  // `kids` is no longer sent and is kept only so an old form still parses.
   adults: z.preprocess(
     (v) => (v === '' || v == null ? undefined : v),
     z.coerce.number().int().min(1).max(20).optional(),

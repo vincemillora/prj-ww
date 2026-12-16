@@ -30,13 +30,22 @@ export function CountdownLocket(): React.JSX.Element {
         }}
         viewBox="0 0 800 600"
       >
-        {/* Childhood photos. Each 300x300 window starts at (x, 210). The photo
-            is drawn larger than its window so the dx/dy nudge (from the window
-            centre) and the tilt (around the window centre) never expose an
-            edge inside the heart mask. */}
+        {/* Childhood photos. Each 300x300 window starts at (x, 210); the
+            visible heart inside it is ~240px across. The photo is centred
+            dx/dy from the window centre and tilted around the window centre.
+
+            `size` sets the zoom. The photo must still fill the heart on its
+            own after the nudge and tilt, or its edge shows inside the heart;
+            the smallest size that does depends on where the photo sits.
+            - Groom: 300, face near the heart's centre.
+            - Bride: her face fills more of her photo (eye spacing ~135px vs
+              the groom's ~114px), so she is drawn smaller to look the same
+              scale. 264 is about as small as fills the heart (measured minimum
+              ~262 at this position), which sits her face slightly low; going
+              smaller would push it lower still or expose the photo's edge. */}
         {[
-          { x: 65, dx: 5, dy: 55, rotate: -15, size: 400, src: "/locket/groom.jpg" },
-          { x: 435, dx: -12, dy: 45, rotate: 15, size: 400, src: "/locket/bride.jpg" },
+          { x: 65, dx: 7, dy: 32, rotate: -15, size: 300, src: "/locket/groom.jpg" },
+          { x: 435, dx: -18, dy: 46, rotate: 15, size: 264, src: "/locket/bride.jpg" },
         ].map(({ x, dx, dy, rotate, size, src }) => (
           <image
             data-testid="countdown-locket-photo"
@@ -44,7 +53,7 @@ export function CountdownLocket(): React.JSX.Element {
             href={src}
             key={x}
             preserveAspectRatio="xMidYMid slice"
-            transform={rotate ? `rotate(${rotate} ${x + 150} 360)` : undefined}
+            transform={`rotate(${rotate} ${x + 150} 360)`}
             width={size}
             x={x + 150 + dx - size / 2}
             y={360 + dy - size / 2}

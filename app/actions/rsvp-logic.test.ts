@@ -8,8 +8,8 @@ import {
 const going: RsvpResponse = {
   token: "invite-token",
   status: "going",
-  adults: 2,
-  kids: 1,
+  adults: 3,
+  kids: 0,
   dietary: ["shellfish"],
 };
 
@@ -21,8 +21,8 @@ const party: CompanionInput[] = [
     dietary: [],
   },
   {
-    kind: "kid",
-    position: 1,
+    kind: "adult",
+    position: 3,
     name: "Nino",
     dietary: ["eggs"],
   },
@@ -63,12 +63,12 @@ describe("parseRsvpFormData", () => {
 });
 
 describe("validateRsvpParty", () => {
-  it("requires an adult count for a going reply", () => {
+  it("requires a guest count for a going reply", () => {
     expect(validateRsvpParty({ ...going, adults: undefined }, [], 3)).toEqual({
       success: false,
       state: {
         ok: false,
-        fieldErrors: { adults: "How many adults are attending?" },
+        fieldErrors: { adults: "How many guests are coming?" },
       },
     });
   });
@@ -116,11 +116,28 @@ describe("validateRsvpParty", () => {
     expect(validateRsvpParty(going, party, 3)).toEqual({
       success: true,
       data: {
-        adults: 2,
-        kids: 1,
+        adults: 3,
+        kids: 0,
         dietary: ["shellfish"],
         dietaryOther: null,
         companions: party,
+      },
+    });
+  });
+
+  it("ignores a kids count and rejects kid companions from an old form", () => {
+    // There is no kids count any more: an old form posting kids=1 with a kid
+    // companion does not add up against the single guest count.
+    const oldForm: RsvpResponse = { ...going, adults: 2, kids: 1 };
+    const oldParty: CompanionInput[] = [
+      party[0],
+      { kind: "kid", position: 1, name: "Nino", dietary: [] },
+    ];
+    expect(validateRsvpParty(oldForm, oldParty, 3)).toEqual({
+      success: false,
+      state: {
+        ok: false,
+        error: "Please give us a name for everyone in your party before sending.",
       },
     });
   });

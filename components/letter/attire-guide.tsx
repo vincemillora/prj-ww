@@ -29,15 +29,15 @@ const PLATE_ALT =
  * copy-checks do not.
  */
 const MEN_LOOK =
-  'A barong, a polo shirt or a full-button polo, whichever you are most ' +
-  'comfortable in. A jacket is up to you. Trousers or chinos both work, with ' +
-  'loafers or smart shoes you can stand and dance in all evening.';
+  'A barong, a polo shirt or a full-button polo — whichever you are most ' +
+  'comfortable in. No jacket needed; it will be warm by the sea. Trousers or ' +
+  'shorts both work, and loafers or sandals are good for the walk on sand.';
 
 const WOMEN_LOOK =
-  'Wear something with movement, a midi or a floor-length dress, in a light ' +
-  'fabric like chiffon, linen or cotton. Florals in these colours are very ' +
-  'welcome. Pick shoes you can stand and dance in all evening: block heels, ' +
-  'wedges and flats all work well.';
+  'Wear something with movement — a midi or a floor-length dress — and the sea ' +
+  'breeze will do the rest. Chiffon, linen and cotton will keep you cool in ' +
+  'the sun, and florals in these colours are very welcome. Do skip the ' +
+  'stilettos: block heels, wedges or flats are far kinder on sand.';
 
 /**
  * The palette plate, the two guide cards and the closing notes are separate
@@ -166,7 +166,9 @@ export function AttireNotes({
         )}
       >
         We would love to see you in the colours above — wear one, or mix a
-        few.
+        few. Ladies, please leave white, ivory and champagne to the bride, and
+        everyone, please skip deep plum, burgundy and olive, which the
+        entourage will wear.
       </p>
     </InViewReveal>
   );
@@ -254,11 +256,10 @@ function GuideCard({
               // dissolving into the paper they sit on.
               style={{ backgroundColor: hex }}
               // 40px chips (48 from sm up). Six fit on one line inside the
-              // narrowest sheet — 6x40 plus five 8px gaps is 280px against
-              // ~315px of inner width on a 390px phone — so the women's seven
-              // wrap to a second, centred row there and sit on one line from
-              // about 400px up. That wrap is fine BECAUSE the row is centred;
-              // a left-aligned row would leave a ragged tail.
+              // narrowest sheet (6x40 plus five 8px gaps is 280px against
+              // ~315px of inner width on a 390px phone), so both palettes of
+              // three sit on one centred line at every width. If a palette
+              // ever grows past six, it wraps to a second centred row.
               className={cn(
                 'size-10 rounded-full ring-1 ring-inset sm:size-12',
                 onInk ? 'ring-paper/30' : 'ring-ink/15',
@@ -323,8 +324,8 @@ export function AttireForMen({
       className={className}
       tone={tone}
       title="For the men"
-      palette="Cream or sand"
-      swatches={['#f4e3d2', '#eacdb2']}
+      palette="Sand, sage or dusty mauve"
+      swatches={['#cbb89d', '#a9b59a', '#a68a8c']}
       look={MEN_LOOK}
     />
   );
@@ -342,16 +343,8 @@ export function AttireForWomen({
       className={className}
       tone={tone}
       title="For the women"
-      palette="Pastel dusty rose or pastel green"
-      swatches={[
-        '#c06e75',
-        '#e3a5a3',
-        '#cc9a97',
-        '#bbbba4',
-        '#9e9f77',
-        '#d0d1b8',
-        '#eacdb2',
-      ]}
+      palette="Blush, lilac or soft peach"
+      swatches={['#e3b7b8', '#c9b3d6', '#f2b99a']}
       look={WOMEN_LOOK}
     />
   );

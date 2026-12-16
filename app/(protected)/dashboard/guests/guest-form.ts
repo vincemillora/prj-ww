@@ -50,27 +50,26 @@ export function getGuestPartyState({
   mode,
   status,
   maxGuests,
-  adults,
-  kids,
+  guests,
   serverError,
 }: {
   mode: GuestFormMode;
   status: RsvpStatus;
   maxGuests: string;
-  adults: string;
-  kids: string;
+  /** The party's single guest count (stored in `adults`); "" when unknown. */
+  guests: string;
   serverError?: string;
 }) {
   const declined = mode === "edit" && status === "not_going";
-  const hasCounts = !declined && (adults !== "" || kids !== "");
-  const partySize = (Number(adults) || 0) + (Number(kids) || 0);
+  const hasCounts = !declined && guests !== "";
+  const partySize = Number(guests) || 0;
   const seats = Number(maxGuests) || 0;
   const partyError =
     serverError ??
     (hasCounts && seats > 0 && partySize > seats
       ? `Party size (${partySize}) can't exceed max guests (${seats}).`
       : !declined && mode === "edit" && status === "going" && partySize < 1
-        ? "A party marked Going needs at least 1 adult or kid."
+        ? "A party marked Going needs at least 1 guest."
         : undefined);
 
   return { declined, hasCounts, partySize, seats, partyError };

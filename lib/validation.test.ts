@@ -59,7 +59,7 @@ describe("admin guest schemas", () => {
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error.issues[0]?.message).toBe(
-        "A party marked Going needs at least 1 adult or kid.",
+        "A party marked Going needs at least 1 guest.",
       );
     }
   });

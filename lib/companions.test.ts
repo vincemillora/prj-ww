@@ -25,7 +25,7 @@ const adult: CompanionSummary = {
 
 describe("companion display helpers", () => {
   it("labels positions consistently", () => {
-    expect(companionLabel("adult", 2)).toBe("Adult 2");
+    expect(companionLabel("adult", 2)).toBe("Guest 2");
     expect(companionLabel("kid", 1)).toBe("Kid 1");
   });
 
@@ -38,7 +38,7 @@ describe("companion display helpers", () => {
   it("formats restrictions and flat export text", () => {
     expect(companionDietary(adult)).toBe("Vegan, Nut allergy");
     expect(companionsToText([kid, adult])).toBe(
-      "Adult 2: Marites Reyes [Vegan; Nut allergy]; Kid 1: Nino",
+      "Guest 2: Marites Reyes [Vegan; Nut allergy]; Kid 1: Nino",
     );
   });
 });

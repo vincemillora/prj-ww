@@ -12,26 +12,24 @@ export type MissingRsvpField = { field: string; message: string };
 
 type RsvpFormValues = {
   status: RsvpStatusChoice;
-  adults: number;
-  kids: number;
+  /** The whole party, the invitee included. */
+  guests: number;
   maxGuests: number;
   companionNames: Record<string, string>;
 };
 
-/** Build one stable field descriptor for every attendee beyond the invitee. */
-export function buildCompanionFields(adults: number, kids: number): CompanionField[] {
-  return [
-    ...Array.from({ length: Math.max(0, adults - 1) }, (_, index) => ({
-      slug: `adult-${index + 2}`,
-      label: `Adult ${index + 2}`,
-      kind: "adult" as const,
-    })),
-    ...Array.from({ length: kids }, (_, index) => ({
-      slug: `kid-${index + 1}`,
-      label: `Kid ${index + 1}`,
-      kind: "kid" as const,
-    })),
-  ];
+/**
+ * Build one stable field descriptor for every guest beyond the invitee (who is
+ * guest 1). There is no adults/kids split on the form any more, so every
+ * companion is stored with kind "adult" and slug `adult-N`; the slug and kind
+ * stay as they were so the server, the DB and older replies need no change.
+ */
+export function buildCompanionFields(guests: number): CompanionField[] {
+  return Array.from({ length: Math.max(0, guests - 1) }, (_, index) => ({
+    slug: `adult-${index + 2}`,
+    label: `Guest ${index + 2}`,
+    kind: "adult" as const,
+  }));
 }
 
 /** Return every issue blocking submission in the same order as the form. */
@@ -42,7 +40,7 @@ export function getMissingRsvpFields(values: RsvpFormValues): MissingRsvpField[]
   if (values.status === "not_going") return [];
 
   const missing: MissingRsvpField[] = [];
-  for (const companion of buildCompanionFields(values.adults, values.kids)) {
+  for (const companion of buildCompanionFields(values.guests)) {
     if (!(values.companionNames[companion.slug] ?? "").trim()) {
       missing.push({
         field: `${companion.slug}-name`,
@@ -51,7 +49,7 @@ export function getMissingRsvpFields(values: RsvpFormValues): MissingRsvpField[]
     }
   }
 
-  const partySize = values.adults + values.kids;
+  const partySize = values.guests;
   if (partySize > values.maxGuests) {
     missing.push({
       field: "party",
@@ -76,22 +74,20 @@ export function getCapacityMessage(partySize: number, maxGuests: number): string
 /** Last-resort summary when the submitted FormData snapshot is unavailable. */
 export function buildFallbackSummary({
   status,
-  adults,
-  kids,
+  guests,
   companions,
   companionNames,
 }: {
   status: RsvpStatusChoice;
-  adults: number;
-  kids: number;
+  guests: number;
   companions: CompanionField[];
   companionNames: Record<string, string>;
 }): ReplySummary {
   const going = status !== "not_going";
   return {
     status: going ? "going" : "not_going",
-    adults: going ? adults : null,
-    kids: going ? kids : null,
+    adults: going ? guests : null,
+    kids: going ? 0 : null,
     dietary: [],
     dietaryOther: null,
     guestNote: null,

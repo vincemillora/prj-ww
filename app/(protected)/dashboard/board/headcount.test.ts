@@ -36,9 +36,10 @@ describe("dashboard headcounts", () => {
     expect(headcount([going, pending, declined])).toBe(10);
   });
 
-  it("formats only non-zero party parts", () => {
-    expect(partyBreakdown(2, 1)).toBe("2 adults · 1 kid");
-    expect(partyBreakdown(1, 0)).toBe("1 adult");
+  it("formats the party as one guest count", () => {
+    // One guest count; an older reply with kids still adds up.
+    expect(partyBreakdown(2, 1)).toBe("3 guests");
+    expect(partyBreakdown(1, 0)).toBe("1 guest");
     expect(partyBreakdown(null, null)).toBe("");
   });
 });
