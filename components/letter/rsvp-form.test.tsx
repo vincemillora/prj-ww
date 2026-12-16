@@ -51,16 +51,19 @@ describe("RsvpForm", () => {
     const nameFields = () => screen.queryAllByRole("textbox", { name: /Name/ });
     expect(nameFields()).toHaveLength(0);
 
-    await user.click(screen.getByRole("button", { name: "Increase Adults" }));
+    // One "Guests" counter; there is no separate kids counter.
+    expect(screen.queryByRole("button", { name: /Kids/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Increase Guests" }));
     await waitFor(() => expect(nameFields()).toHaveLength(1));
 
-    await user.click(screen.getByRole("button", { name: "Increase Kids" }));
+    await user.click(screen.getByRole("button", { name: "Increase Guests" }));
     await waitFor(() => expect(nameFields()).toHaveLength(2));
 
-    await user.click(screen.getByRole("button", { name: "Decrease Kids" }));
+    await user.click(screen.getByRole("button", { name: "Decrease Guests" }));
     await waitFor(() => expect(nameFields()).toHaveLength(1));
 
-    await user.click(screen.getByRole("button", { name: "Decrease Adults" }));
+    await user.click(screen.getByRole("button", { name: "Decrease Guests" }));
     await waitFor(() => expect(nameFields()).toHaveLength(0));
   });
 

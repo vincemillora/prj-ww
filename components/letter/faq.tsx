@@ -26,12 +26,12 @@ const FAQS: { id: string; q: string; a: string; hidden?: boolean }[] = [
   {
     id: 'plus-one',
     q: 'Can I bring a plus-one?',
-    a: 'Seats are reserved for the names on your invitation. If your invitation includes extra seats, you’ll see them when you RSVP. Otherwise, we’re keeping it intimate, and we hope you understand.',
+    a: 'We’re keeping our celebration intimate. As much as we would love to share this moment with everyone, our seats are limited and reserved only for the guests named on each invitation. We appreciate your kind understanding.',
   },
   {
     id: 'kids',
     q: 'Are kids welcome?',
-    a: 'We love your little ones. When you RSVP, let us know how many children are coming so we can plan their seats and food.',
+    a: 'We’re keeping our wedding an intimate, adults-only celebration. As much as we adore your little ones and would love to share this moment with them, we hope you’ll take this as a chance to relax, enjoy a well-deserved break, and celebrate with us.',
   },
   {
     id: 'rsvp-deadline',

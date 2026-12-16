@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import Image from 'next/image';
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { motion, useInView } from 'motion/react';
 
@@ -44,32 +45,70 @@ const VENUE = {
 };
 
 /**
- * Off while the venue is still being decided: the section shows a single
- * "to be decided" card (VenueTbd) instead of the map-and-photos deck. The deck,
- * VENUE and PHOTOS are kept as-is so flipping this back is the whole change.
+ * On now that the venue is confirmed (Anvy Beach Resort): the section shows the
+ * map-and-photos deck. Set to false to fall back to the "to be decided" card
+ * (VenueTbd) if the venue is ever undecided again.
  */
-const VENUE_CONFIRMED = false;
+const VENUE_CONFIRMED = true;
 
 /**
- * Temporary photo slots stacked behind the venue card. Add real local files
- * under `/public/venue/` when they are ready.
+ * Venue photos stacked behind the map card, in deck order. Files live in
+ * `/public/venue/` and come from Anvy Resort Hotel's own Facebook page.
+ *
+ * `caption` names the pager dot for screen readers; `alt` describes the photo
+ * itself. Portrait shots (the two sunsets) are cropped to the card by
+ * `object-cover`, so `position` keeps the part that matters in frame.
  */
-const PHOTOS = [
+const PHOTOS: {
+  id: string;
+  src: string;
+  caption: string;
+  alt: string;
+  position?: string;
+}[] = [
   {
-    id: 'shoreline',
-    caption: 'the shoreline',
+    id: 'reef',
+    src: '/venue/anvy-aerial-reef.jpg',
+    caption: 'palms over the reef',
+    alt: 'Aerial view of palm trees on white sand above turquoise reef water',
   },
   {
-    id: 'pavilion',
-    caption: 'the pavilion',
+    id: 'beach',
+    src: '/venue/anvy-beach-umbrellas.jpg',
+    caption: 'the white-sand beach',
+    alt: 'Aerial view of the resort beach with palms, white umbrellas and boats offshore',
   },
   {
-    id: 'lawn',
-    caption: 'reception lawn',
+    id: 'shore',
+    src: '/venue/anvy-palm-shore.jpg',
+    caption: 'palms along the shore',
+    alt: 'Palm trees leaning over the shoreline, with boats and mountains across the bay',
+  },
+  {
+    id: 'resort',
+    src: '/venue/anvy-aerial-resort.jpg',
+    caption: 'the resort from above',
+    alt: 'Aerial view of the resort grounds, palm-lined beach and cottages',
+  },
+  {
+    id: 'dining',
+    src: '/venue/anvy-dining-deck.jpg',
+    caption: 'the seaside dining deck',
+    alt: 'Shaded dining deck with wooden tables and blue chairs, palms beyond',
   },
   {
     id: 'sunset',
+    src: '/venue/anvy-sunset-sea.jpg',
     caption: 'sunset over the bay',
+    alt: 'The sun setting over the sea, seen from the beach',
+    position: 'center 40%',
+  },
+  {
+    id: 'dusk',
+    src: '/venue/anvy-palm-sunset.jpg',
+    caption: 'palms at dusk',
+    alt: 'Palm tree silhouettes against an orange sunset',
+    position: 'center 70%',
   },
 ];
 
@@ -102,6 +141,9 @@ const LAYOUT: StackLayout = {
   peek: PEEK,
   shrink: SHRINK,
   tilts: TILTS,
+  // With eight cards the fan would grow a tall, shrinking tail; cards deeper
+  // than this sit squared up behind the last fanned one.
+  maxDepth: TILTS.length - 1,
 };
 /** Room under the stack for the deepest card's peek. */
 const PEEK_ROOM = peekRoom(LAYOUT);
@@ -185,7 +227,7 @@ export function Location() {
 
 /**
  * The confirmed-venue body: the map card leading a deck of venue photos, with
- * the pager under it. Parked behind VENUE_CONFIRMED until the venue is set.
+ * the pager under it. Shown while VENUE_CONFIRMED is on.
  */
 function VenueDeck() {
   /** Which card in DECK is currently in front. Everything else derives. */
@@ -230,7 +272,7 @@ function VenueDeck() {
               edge doesn't collide with whatever follows. The inner element is
               the positioning context: its height comes from the venue card,
               which stays in normal flow while every photo card is absolutely
-              stretched over it — that keeps all five cards the same box no
+              stretched over it — that keeps every card the same box no
               matter which one is currently in front. */}
           <motion.div
             // MOTION_REDUCE_SAFE, not a `reduce` branch: this wrapper starts at
@@ -369,11 +411,24 @@ function VenueDeck() {
                       'relative size-full overflow-hidden bg-ink shadow-[0_20px_44px_-26px_color-mix(in_srgb,var(--ink)_45%,transparent)] select-none',
                     )}
                   >
-                    <div className="flex size-full items-center justify-center bg-[repeating-linear-gradient(45deg,var(--paper),var(--paper)_1px,transparent_1px,transparent_10px)]">
-                      <span className="font-mono text-micro uppercase tracking-[0.14em] text-paper">
-                        photo · {photo.caption}
-                      </span>
-                    </div>
+                    {/* `fill` + `object-cover`: every card shares the venue
+                        card's box, so each photo crops to it. `draggable` off
+                        so a drag throws the card instead of starting the
+                        browser's native image drag. Sizes match the deck's
+                        widest column (48rem at lg). */}
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      draggable={false}
+                      sizes="(min-width: 1024px) 48rem, (min-width: 768px) 42rem, 100vw"
+                      className="pointer-events-none object-cover"
+                      style={
+                        photo.position
+                          ? { objectPosition: photo.position }
+                          : undefined
+                      }
+                    />
                   </div>
                 </StackCard>
               ))}

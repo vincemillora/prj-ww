@@ -47,7 +47,7 @@ describe("serializeGuestCsv", () => {
 
     expect(lines).toHaveLength(2);
     expect(lines[0]).toBe(
-      '"Name","Email","Phone","Status","Adults","Kids","Max guests","Dietary (invitee)","Also coming","Labels","Guest note","Admin note","Responded at","Invite link"',
+      '"Name","Email","Phone","Status","Guests","Max guests","Dietary (invitee)","Also coming","Labels","Guest note","Admin note","Responded at","Invite link"',
     );
   });
 
@@ -56,7 +56,7 @@ describe("serializeGuestCsv", () => {
 
     expect(csv).toContain('"Reyes, ""Family"""');
     expect(csv).toContain('"Shellfish; No pork"');
-    expect(csv).toContain('"Adult 2: Marites [Eggs]; Kid 1: Nino"');
+    expect(csv).toContain('"Guest 2: Marites [Eggs]; Kid 1: Nino"');
     expect(csv).toContain('"Family; VIP"');
     expect(csv).toContain('"2026-08-13"');
     expect(csv).toContain('"https://wedding.example/?id=invite-token"');

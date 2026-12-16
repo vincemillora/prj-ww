@@ -1,4 +1,4 @@
-import { Baby, UserRound } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { dietaryList } from '@/lib/dietary';
@@ -22,12 +22,13 @@ export type ReplySummary = {
   companions: CompanionSummary[];
 };
 
-/** "2 adults · 1 kid" — empty parts dropped. */
+/**
+ * "3 guests". One head-count: the form no longer splits adults from kids, and a
+ * reply saved before that still adds up here because both columns are summed.
+ */
 function partyLine(adults: number | null, kids: number | null): string {
-  const parts: string[] = [];
-  if (adults) parts.push(`${adults} adult${adults === 1 ? '' : 's'}`);
-  if (kids) parts.push(`${kids} kid${kids === 1 ? '' : 's'}`);
-  return parts.join(' · ');
+  const total = (adults ?? 0) + (kids ?? 0);
+  return total > 0 ? `${total} guest${total === 1 ? '' : 's'}` : '';
 }
 
 function formatDate(value: Date | string): string {
@@ -97,7 +98,6 @@ export function RsvpReply({
             <p className={cn(fieldLabel, 'text-center')}>Coming with you</p>
             <ul className="flex flex-col gap-2">
               {companions.map((c) => {
-                const Icon = c.kind === 'kid' ? Baby : UserRound;
                 const diet = companionDietary(c);
                 return (
                   <li
@@ -105,7 +105,7 @@ export function RsvpReply({
                     className="rounded-xl border border-ink/20 px-4 py-3 text-center"
                   >
                     <p className="flex items-center justify-center gap-2 text-body">
-                      <Icon
+                      <UserRound
                         aria-hidden
                         strokeWidth={1.5}
                         className="size-4 shrink-0"

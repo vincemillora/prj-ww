@@ -69,7 +69,7 @@ export function StatusColumn({
         style={{ background: col.dot }}
       />
       <div className="px-1 pb-4">
-        <ColumnStats cards={cards} showCounts={col.key === "going"} />
+        <ColumnStats cards={cards} />
       </div>
       <div className="flex flex-col gap-3">
         {shown.map((row) => (

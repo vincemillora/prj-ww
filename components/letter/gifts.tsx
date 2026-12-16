@@ -54,8 +54,8 @@ export async function Gifts() {
         <InViewReveal>
           <p className="mx-auto mt-heading max-w-lg text-lead text-muted-foreground">
             {SHOW_QR
-              ? 'Your presence is the only gift we’re hoping for. But if you’d like to give a little more, you can scan a code below with your banking app.'
-              : 'Your presence is the only gift we’re hoping for. But if you’d like to give a little more, a monetary gift would be warmly received, and we’ll share the details here soon.'}
+              ? 'Your presence on our special day is the most wonderful gift we could ask for. But if you would like to send us off with something extra, we would be grateful for a monetary gift, which we will set aside as we begin our new life together. You can scan a code below with your banking app.'
+              : 'Your presence on our special day is the most wonderful gift we could ask for. But if you would like to send us off with something extra, we would be grateful for a monetary gift, which we will set aside as we begin our new life together. We’ll share the details here soon.'}
           </p>
         </InViewReveal>
 

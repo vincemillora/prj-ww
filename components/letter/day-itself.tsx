@@ -89,10 +89,10 @@ const EVENTS: {
 ];
 
 /**
- * Off while the dress-code line ("Semi-formal — beach wedding") is not final.
- * Hides the closing lace block that carries AttireNotes; flip back to restore.
+ * Shows the closing lace block that carries AttireNotes (the dress-code line).
+ * Set to false to hide it again if the wording is ever in flux.
  */
-const SHOW_ATTIRE_NOTES = false;
+const SHOW_ATTIRE_NOTES = true;
 
 export function DayItself() {
   return (

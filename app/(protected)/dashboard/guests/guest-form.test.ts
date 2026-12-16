@@ -30,8 +30,7 @@ describe("getGuestPartyState", () => {
         mode: "edit",
         status: "not_going",
         maxGuests: "1",
-        adults: "5",
-        kids: "5",
+        guests: "10",
       }),
     ).toEqual({
       declined: true,
@@ -48,10 +47,9 @@ describe("getGuestPartyState", () => {
         mode: "edit",
         status: "going",
         maxGuests: "3",
-        adults: "0",
-        kids: "0",
+        guests: "0",
       }).partyError,
-    ).toBe("A party marked Going needs at least 1 adult or kid.");
+    ).toBe("A party marked Going needs at least 1 guest.");
   });
 
   it("reports over-capacity parties", () => {
@@ -60,8 +58,7 @@ describe("getGuestPartyState", () => {
         mode: "create",
         status: "pending",
         maxGuests: "2",
-        adults: "2",
-        kids: "1",
+        guests: "3",
       }).partyError,
     ).toBe("Party size (3) can't exceed max guests (2).");
   });
@@ -72,8 +69,7 @@ describe("getGuestPartyState", () => {
         mode: "edit",
         status: "going",
         maxGuests: "2",
-        adults: "3",
-        kids: "0",
+        guests: "3",
         serverError: "Server says no",
       }).partyError,
     ).toBe("Server says no");

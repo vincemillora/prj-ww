@@ -1,4 +1,4 @@
-import { MapPin, Phone, Star } from 'lucide-react';
+import { Car, MapPin, Phone, Star } from 'lucide-react';
 
 import { HandDrawnFrame } from '@/components/letter/hand-drawn-frame';
 import { InViewReveal } from '@/components/letter/in-view-reveal';
@@ -16,8 +16,13 @@ import {
 /**
  * Recommended hotels — white section after Location. Same header pattern as
  * the other sections (font-script h2 + font-sans label), then a short
- * list of nearby places to stay as cards. Placeholder recommendations — edit
- * freely (names, blurbs and map links are dummy data).
+ * list of nearby places to stay as cards: one beach resort in Gumasa near the
+ * venue, one city hotel in General Santos.
+ *
+ * `rating`, `travel` and `phone` are optional: a card shows the stars, the
+ * travel-time row or the phone row only when the value is set. Leave them out
+ * until they are confirmed with the hotel, so the letter never prints a wrong
+ * number to call.
  *
  * MOTION: two cards, one beat apart. This body genuinely IS a list, which is the
  * only case where the letter staggers siblings — and with two items the stagger
@@ -25,28 +30,49 @@ import {
  * so the second card arriving a beat late also reads left-to-right, the way the
  * pair is meant to be compared.
  */
-const HOTELS = [
+type Hotel = {
+  name: string;
+  /** Out of 5; halves supported. Omit to hide the stars. */
+  rating?: number;
+  tag: string;
+  blurb: string;
+  address: string;
+  /** Rough drive time to Anvy Beach Resort, the venue. Omit to hide the row. */
+  travel?: string;
+  /** Omit to hide the phone row. */
+  phone?: string;
+  maps: string;
+};
+
+const HOTELS: Hotel[] = [
   {
-    name: 'Palmwind Beach Hotel',
-    rating: 4.5,
-    tag: '5-min walk to the venue',
+    name: 'Isla Jardin del Mar Resort',
+    // Google rating 4.1 (Dec 2026). No phone: sources list conflicting
+    // numbers and the resort's page warns of booking scams, so guests use the
+    // map link and the resort's official channels instead.
+    rating: 4,
+    tag: 'In Gumasa, near the venue',
     blurb:
-      'Steps from the ceremony, with sea-view rooms and a quiet garden pool — the easy choice if you’d rather not drive.',
-    address: '12 Seaside Road, Barangay Anvy, Batangas',
-    phone: '+63 917 123 4567',
-    maps:
-      'https://www.google.com/maps/search/?api=1&query=Palmwind+Beach+Hotel+Anvy',
+      'A beach resort on the same white-sand stretch of Gumasa, the easy choice if you’d like to stay by the sea and close to the celebration.',
+    address: 'Sitio Manando, Gumasa, Glan, Sarangani',
+    // Google Maps says 16 minutes to the Anvy pin (Dec 2026); shown as a
+    // range to allow for traffic.
+    travel: 'About 15 to 20 minutes by car to Anvy Beach Resort',
+    maps: 'https://www.google.com/maps/search/?api=1&query=Isla+Jardin+del+Mar+Resort+Glan+Sarangani',
   },
   {
-    name: 'Macatimbol Garden Inn',
+    name: 'Microtel by Wyndham General Santos',
+    // Google rating 4.2 (Dec 2026). Phone from the hotel's own contact page.
     rating: 4,
-    tag: '10-min drive',
+    tag: 'In General Santos City',
     blurb:
-      'A cosy, well-kept inn a short ride inland — great value, with breakfast included and free parking.',
-    address: '48 Macatimbol Street, Barangay Anvy, Batangas',
-    phone: '+63 918 765 4321',
-    maps:
-      'https://www.google.com/maps/search/?api=1&query=Macatimbol+Garden+Inn',
+      'A simple, comfortable city hotel near SM City General Santos, handy if you are flying in and would like to stay in town.',
+    address: 'Valley High Complex, National Highway, General Santos City',
+    // Google Maps says about 1 hour to the Anvy pin (Dec 2026); shown as a
+    // range to allow for traffic.
+    travel: 'About 1 hour to 1 hour 15 minutes by car to Anvy Beach Resort',
+    phone: '+63 83 553 8080',
+    maps: 'https://www.google.com/maps/search/?api=1&query=Microtel+by+Wyndham+General+Santos',
   },
 ];
 
@@ -68,10 +94,7 @@ function Stars({ value }: { value: number }) {
                 className="absolute inset-0 overflow-hidden"
                 style={{ width: `${fill * 100}%` }}
               >
-                <Star
-                  className="size-4 fill-ink text-ink"
-                  strokeWidth={1.5}
-                />
+                <Star className="size-4 fill-ink text-ink" strokeWidth={1.5} />
               </span>
             )}
           </span>
@@ -139,8 +162,14 @@ export function Hotels() {
                 <CardHeader>
                   <CardTitle className="font-sans text-ink">{h.name}</CardTitle>
                   <CardDescription className="flex items-center gap-2 font-sans tracking-wide">
-                    <Stars value={h.rating} />
-                    <span className="sr-only">{h.rating} out of 5 stars — </span>
+                    {h.rating !== undefined && (
+                      <>
+                        <Stars value={h.rating} />
+                        <span className="sr-only">
+                          {h.rating} out of 5 stars —{' '}
+                        </span>
+                      </>
+                    )}
                     {h.tag}
                   </CardDescription>
                 </CardHeader>
@@ -162,24 +191,41 @@ export function Hotels() {
                       </dt>
                       <dd>{h.address}</dd>
                     </div>
-                    <div className="flex gap-1.5">
-                      <dt className="pt-px">
-                        <Phone
-                          aria-hidden
-                          className="size-4"
-                          strokeWidth={1.5}
-                        />
-                        <span className="sr-only">Contact number</span>
-                      </dt>
-                      <dd>
-                        <a
-                          href={`tel:${h.phone.replace(/\s+/g, '')}`}
-                          className="underline decoration-ink/25 underline-offset-2 transition hover:text-ink hover:decoration-ink"
-                        >
-                          {h.phone}
-                        </a>
-                      </dd>
-                    </div>
+                    {h.travel && (
+                      <div className="flex gap-1.5">
+                        <dt className="pt-px">
+                          <Car
+                            aria-hidden
+                            className="size-4"
+                            strokeWidth={1.5}
+                          />
+                          <span className="sr-only">
+                            Travel time to the venue
+                          </span>
+                        </dt>
+                        <dd>{h.travel}</dd>
+                      </div>
+                    )}
+                    {h.phone && (
+                      <div className="flex gap-1.5">
+                        <dt className="pt-px">
+                          <Phone
+                            aria-hidden
+                            className="size-4"
+                            strokeWidth={1.5}
+                          />
+                          <span className="sr-only">Contact number</span>
+                        </dt>
+                        <dd>
+                          <a
+                            href={`tel:${h.phone.replace(/\s+/g, '')}`}
+                            className="underline decoration-ink/25 underline-offset-2 transition hover:text-ink hover:decoration-ink"
+                          >
+                            {h.phone}
+                          </a>
+                        </dd>
+                      </div>
+                    )}
                   </dl>
 
                   {/* From sm up the cards sit side by side and stretch to equal
