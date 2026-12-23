@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { motion, useInView } from 'motion/react';
 
 import { cn } from '@/lib/utils';
-import { WEDDING_VENUE } from '@/lib/wedding';
+import { WEDDING_VENUE, WEDDING_VENUE_CITY } from '@/lib/wedding';
 import {
   peekRoom,
   StackCard,
@@ -31,33 +31,36 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
+/** Google Maps search text. A name search, so no coordinates to keep in sync. */
+const MAPS_QUERY = encodeURIComponent(
+  `${WEDDING_VENUE} General Santos, Honorio Arriola St, General Santos City`,
+);
+
 const VENUE = {
   name: WEDDING_VENUE,
-  tag: 'Ceremony & reception',
-  address: 'Gumasa, Glan, Sarangani, Philippines',
+  tag: 'Reception',
+  address: `Honorio Arriola St. cor. Arradaza St., ${WEDDING_VENUE_CITY}, Philippines`,
   /* Sits under the map, directly above the maps link. Interpolates the venue
      name so it can't drift from WEDDING_VENUE. */
-  caption: `Join us at ${WEDDING_VENUE} as we exchange our vows, surrounded by the people we love most.`,
-  embed:
-    'https://www.google.com/maps?q=Anvy+Beach+Resort&ll=5.8086321,125.1743154&z=17&output=embed',
-  maps:
-    'https://www.google.com/maps/place/Anvy+Beach+Resort+(Resort+Hotel)/@5.8086321,125.1743154,17z/data=!3m1!4b1!4m6!3m5!1s0x32f7abe38273c2df:0x97f91a6833d5039d!8m2!3d5.8086321!4d125.1743154!16s%2Fg%2F11j8l9rqnb',
+  caption: `Join us at ${WEDDING_VENUE} for dinner and dancing after the ceremony. We’ll share the ceremony place here once it’s set.`,
+  embed: `https://www.google.com/maps?q=${MAPS_QUERY}&z=17&output=embed`,
+  maps: `https://www.google.com/maps/search/?api=1&query=${MAPS_QUERY}`,
 };
 
 /**
- * On now that the venue is confirmed (Anvy Beach Resort): the section shows the
- * map-and-photos deck. Set to false to fall back to the "to be decided" card
- * (VenueTbd) if the venue is ever undecided again.
+ * On now that the reception venue is set. Turn it off to go back to the single
+ * "to be decided" card (VenueTbd) in place of the map deck.
  */
 const VENUE_CONFIRMED = true;
 
 /**
  * Venue photos stacked behind the map card, in deck order. Files live in
- * `/public/venue/` and come from Anvy Resort Hotel's own Facebook page.
+ * `/public/venue/`. Empty until there are photos of the reception hotel, so
+ * guests see the map card alone. Adding entries here brings back the fanned
+ * deck and its pager. (The `anvy-*.jpg` files there show the previous venue.)
  *
  * `caption` names the pager dot for screen readers; `alt` describes the photo
- * itself. Portrait shots (the two sunsets) are cropped to the card by
- * `object-cover`, so `position` keeps the part that matters in frame.
+ * itself. `position` sets which part stays in frame when `object-cover` crops.
  */
 const PHOTOS: {
   id: string;
@@ -65,52 +68,7 @@ const PHOTOS: {
   caption: string;
   alt: string;
   position?: string;
-}[] = [
-  {
-    id: 'reef',
-    src: '/venue/anvy-aerial-reef.jpg',
-    caption: 'palms over the reef',
-    alt: 'Aerial view of palm trees on white sand above turquoise reef water',
-  },
-  {
-    id: 'beach',
-    src: '/venue/anvy-beach-umbrellas.jpg',
-    caption: 'the white-sand beach',
-    alt: 'Aerial view of the resort beach with palms, white umbrellas and boats offshore',
-  },
-  {
-    id: 'shore',
-    src: '/venue/anvy-palm-shore.jpg',
-    caption: 'palms along the shore',
-    alt: 'Palm trees leaning over the shoreline, with boats and mountains across the bay',
-  },
-  {
-    id: 'resort',
-    src: '/venue/anvy-aerial-resort.jpg',
-    caption: 'the resort from above',
-    alt: 'Aerial view of the resort grounds, palm-lined beach and cottages',
-  },
-  {
-    id: 'dining',
-    src: '/venue/anvy-dining-deck.jpg',
-    caption: 'the seaside dining deck',
-    alt: 'Shaded dining deck with wooden tables and blue chairs, palms beyond',
-  },
-  {
-    id: 'sunset',
-    src: '/venue/anvy-sunset-sea.jpg',
-    caption: 'sunset over the bay',
-    alt: 'The sun setting over the sea, seen from the beach',
-    position: 'center 40%',
-  },
-  {
-    id: 'dusk',
-    src: '/venue/anvy-palm-sunset.jpg',
-    caption: 'palms at dusk',
-    alt: 'Palm tree silhouettes against an orange sunset',
-    position: 'center 70%',
-  },
-];
+}[] = [];
 
 /**
  * The deck's running order, and the order the pager dots are drawn in. It is
@@ -119,6 +77,8 @@ const PHOTOS: {
  */
 const DECK = ['venue', ...PHOTOS.map((p) => p.id)];
 const COUNT = DECK.length;
+/** One card is not a deck: no pager, and nothing to announce as a stack. */
+const HAS_PHOTOS = COUNT > 1;
 
 /** Dot labels, keyed by card id — used by the pager buttons under the stack. */
 const LABELS: Record<string, string> = {
@@ -227,7 +187,7 @@ export function Location() {
 
 /**
  * The confirmed-venue body: the map card leading a deck of venue photos, with
- * the pager under it. Shown while VENUE_CONFIRMED is on.
+ * the pager under it. With no PHOTOS it is just the map card, without a pager.
  */
 function VenueDeck() {
   /** Which card in DECK is currently in front. Everything else derives. */
@@ -293,8 +253,8 @@ function VenueDeck() {
               ref={stackRef}
               className="relative"
               role="group"
-              aria-roledescription="card stack"
-              aria-label={`${VENUE.name} — map and photos`}
+              aria-roledescription={HAS_PHOTOS ? 'card stack' : undefined}
+              aria-label={`${VENUE.name} — ${HAS_PHOTOS ? 'map and photos' : 'map'}`}
             >
               <StackCard
                 layout={LAYOUT}
@@ -438,35 +398,37 @@ function VenueDeck() {
           {/* Pager. Doubles as the accessible control for the deck: dragging
               is pointer-only, these are not. The deck wraps in both
               directions, so neither chevron is ever disabled. */}
-          <div className="mt-6 flex items-center justify-center gap-3">
-            <button type="button" onClick={goPrev} className={PAGER_ARROW}>
-              <ChevronLeft aria-hidden className="size-5" strokeWidth={1.5} />
-              <span className="sr-only">Previous card</span>
-            </button>
+          {HAS_PHOTOS && (
+            <div className="mt-6 flex items-center justify-center gap-3">
+              <button type="button" onClick={goPrev} className={PAGER_ARROW}>
+                <ChevronLeft aria-hidden className="size-5" strokeWidth={1.5} />
+                <span className="sr-only">Previous card</span>
+              </button>
 
-            <div className="flex items-center gap-2.5">
-              {DECK.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => bringToFront(id)}
-                  aria-current={front === id}
-                  className={cn(
-                    'size-2.5 rounded-full border border-ink transition-colors',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
-                    front === id ? 'bg-ink' : 'bg-transparent',
-                  )}
-                >
-                  <span className="sr-only">Show {LABELS[id]}</span>
-                </button>
-              ))}
+              <div className="flex items-center gap-2.5">
+                {DECK.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => bringToFront(id)}
+                    aria-current={front === id}
+                    className={cn(
+                      'size-2.5 rounded-full border border-ink transition-colors',
+                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                      front === id ? 'bg-ink' : 'bg-transparent',
+                    )}
+                  >
+                    <span className="sr-only">Show {LABELS[id]}</span>
+                  </button>
+                ))}
+              </div>
+
+              <button type="button" onClick={goNext} className={PAGER_ARROW}>
+                <ChevronRight aria-hidden className="size-5" strokeWidth={1.5} />
+                <span className="sr-only">Next card</span>
+              </button>
             </div>
-
-            <button type="button" onClick={goNext} className={PAGER_ARROW}>
-              <ChevronRight aria-hidden className="size-5" strokeWidth={1.5} />
-              <span className="sr-only">Next card</span>
-            </button>
-          </div>
+          )}
         </div>
       </div>
     </>

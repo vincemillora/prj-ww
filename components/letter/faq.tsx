@@ -7,7 +7,11 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { InViewReveal } from '@/components/letter/in-view-reveal';
 import { BEAT, EXIT_S, LETTER_EASE } from '@/components/letter/motion-tokens';
 import { SectionHeading } from '@/components/letter/section-heading';
-import { RSVP_DEADLINE_LABEL } from '@/lib/wedding';
+import {
+  RSVP_DEADLINE_LABEL,
+  WEDDING_VENUE,
+  WEDDING_VENUE_CITY,
+} from '@/lib/wedding';
 
 /**
  * FAQ — white section after Gifts (last in the letter). Same header pattern as
@@ -53,7 +57,7 @@ const FAQS: { id: string; q: string; a: string; hidden?: boolean }[] = [
   {
     id: 'venue',
     q: 'Where is the venue, and where can I stay?',
-    a: 'We’re still finalising the venue. Once it’s set, we’ll post the address, a map, travel tips and nearby places to stay right here on this page.',
+    a: `The reception is at ${WEDDING_VENUE} in ${WEDDING_VENUE_CITY}. You’ll find the address and a map in “Where we’ll be” above. Our recommended hotels are just below it. We’ll post the ceremony place on this page once it’s set.`,
   },
   {
     id: 'gifts',

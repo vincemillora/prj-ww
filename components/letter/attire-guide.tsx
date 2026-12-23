@@ -30,14 +30,13 @@ const PLATE_ALT =
  */
 const MEN_LOOK =
   'A barong, a polo shirt or a full-button polo — whichever you are most ' +
-  'comfortable in. No jacket needed; it will be warm by the sea. Trousers or ' +
-  'shorts both work, and loafers or sandals are good for the walk on sand.';
+  'comfortable in. No jacket needed. Pair it with trousers and loafers or ' +
+  'dress shoes.';
 
 const WOMEN_LOOK =
-  'Wear something with movement — a midi or a floor-length dress — and the sea ' +
-  'breeze will do the rest. Chiffon, linen and cotton will keep you cool in ' +
-  'the sun, and florals in these colours are very welcome. Do skip the ' +
-  'stilettos: block heels, wedges or flats are far kinder on sand.';
+  'Wear something with movement, such as a midi or a floor-length dress. ' +
+  'Chiffon, linen and cotton are all lovely, and florals in these colours are ' +
+  'very welcome. Heels or flats both work, so choose a pair you can dance in.';
 
 /**
  * The palette plate, the two guide cards and the closing notes are separate
@@ -157,7 +156,7 @@ export function AttireNotes({
           onInk ? 'text-paper' : 'text-ink',
         )}
       >
-        Semi-formal — beach wedding
+        Semi-formal
       </p>
       <p
         className={cn(

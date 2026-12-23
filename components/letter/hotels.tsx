@@ -16,8 +16,8 @@ import {
 /**
  * Recommended hotels — white section after Location. Same header pattern as
  * the other sections (font-script h2 + font-sans label), then a short
- * list of nearby places to stay as cards: one beach resort in Gumasa near the
- * venue, one city hotel in General Santos.
+ * list of nearby places to stay as cards: two city hotels in General
+ * Santos, where the reception is.
  *
  * `rating`, `travel` and `phone` are optional: a card shows the stars, the
  * travel-time row or the phone row only when the value is set. Leave them out
@@ -37,7 +37,7 @@ type Hotel = {
   tag: string;
   blurb: string;
   address: string;
-  /** Rough drive time to Anvy Beach Resort, the venue. Omit to hide the row. */
+  /** Rough drive time to the reception venue. Omit to hide the row. */
   travel?: string;
   /** Omit to hide the phone row. */
   phone?: string;
@@ -46,31 +46,27 @@ type Hotel = {
 
 const HOTELS: Hotel[] = [
   {
-    name: 'Isla Jardin del Mar Resort',
-    // Google rating 4.1 (Dec 2026). No phone: sources list conflicting
-    // numbers and the resort's page warns of booking scams, so guests use the
-    // map link and the resort's official channels instead.
-    rating: 4,
-    tag: 'In Gumasa, near the venue',
+    // Real listing. The rating is a booking-site guest score (Dec 2026).
+    name: 'Greenleaf Hotel Gensan',
+    rating: 4.4,
+    tag: 'About 1 km from the reception',
     blurb:
-      'A beach resort on the same white-sand stretch of Gumasa, the easy choice if you’d like to stay by the sea and close to the celebration.',
-    address: 'Sitio Manando, Gumasa, Glan, Sarangani',
-    // Google Maps says 16 minutes to the Anvy pin (Dec 2026); shown as a
-    // range to allow for traffic.
-    travel: 'About 15 to 20 minutes by car to Anvy Beach Resort',
-    maps: 'https://www.google.com/maps/search/?api=1&query=Isla+Jardin+del+Mar+Resort+Glan+Sarangani',
+      'A comfortable city hotel with an outdoor pool, a breakfast buffet and parking, a short ride from the reception.',
+    address: 'San Miguel St. cor. J. Catolico St., General Santos City',
+    phone: '+63 83 552 1111',
+    maps:
+      'https://www.google.com/maps/search/?api=1&query=Greenleaf+Hotel+Gensan+General+Santos+City',
   },
   {
     name: 'Microtel by Wyndham General Santos',
     // Google rating 4.2 (Dec 2026). Phone from the hotel's own contact page.
     rating: 4,
-    tag: 'In General Santos City',
+    tag: 'About 1 km from the reception',
     blurb:
       'A simple, comfortable city hotel near SM City General Santos, handy if you are flying in and would like to stay in town.',
     address: 'Valley High Complex, National Highway, General Santos City',
-    // Google Maps says about 1 hour to the Anvy pin (Dec 2026); shown as a
-    // range to allow for traffic.
-    travel: 'About 1 hour to 1 hour 15 minutes by car to Anvy Beach Resort',
+    // About 1.1 km from Grand Summit Hotel on Kayak (Dec 2026). No `travel`
+    // row: the drive time itself is not confirmed.
     phone: '+63 83 553 8080',
     maps: 'https://www.google.com/maps/search/?api=1&query=Microtel+by+Wyndham+General+Santos',
   },
