@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Location } from '@/components/letter/location';
@@ -6,7 +6,7 @@ import { WEDDING_EVENT } from '@/lib/wedding';
 
 describe('Location', () => {
   beforeEach(() => {
-    // jsdom has no IntersectionObserver; the map and the reveals both use one.
+    // jsdom has no IntersectionObserver; the maps and the reveals both use one.
     vi.stubGlobal(
       'IntersectionObserver',
       class {
@@ -17,30 +17,37 @@ describe('Location', () => {
     );
   });
 
-  it('shows the reception venue with its address and a maps link', () => {
+  it('lists the ceremony first and the reception second', () => {
     render(<Location />);
 
-    expect(screen.getByText('Grand Summit Hotel')).toBeInTheDocument();
-    expect(screen.getByText('Reception')).toBeInTheDocument();
-    expect(screen.getByText(/Honorio Arriola St/)).toBeInTheDocument();
+    const [ceremony, reception, ...rest] = screen.getAllByRole('listitem');
+    expect(rest).toHaveLength(0);
+
+    expect(within(ceremony).getByText('The ceremony')).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: /Open in Google Maps/ }),
+      within(ceremony).getByText('Saint Michael the Archangel Parish'),
+    ).toBeInTheDocument();
+    expect(within(ceremony).getByText(/Yumang St/)).toBeInTheDocument();
+
+    expect(within(reception).getByText('The reception')).toBeInTheDocument();
+    expect(within(reception).getByText('Grand Summit Hotel')).toBeInTheDocument();
+    expect(within(reception).getByText(/Honorio Arriola St/)).toBeInTheDocument();
+  });
+
+  it('gives each place its own, separately named maps link', () => {
+    render(<Location />);
+
+    // The church link carries the exact pin, since its name is a common one.
+    expect(
+      screen.getByRole('link', { name: /Google Maps: Saint Michael/ }),
+    ).toHaveAttribute('href', expect.stringContaining('0x7057e804e262172'));
+    expect(
+      screen.getByRole('link', { name: /Google Maps: Grand Summit/ }),
     ).toHaveAttribute('href', expect.stringContaining('Grand%20Summit%20Hotel'));
-    expect(screen.queryByText('Venue to be decided')).not.toBeInTheDocument();
   });
 
-  it('hides the pager while there are no venue photos', () => {
-    render(<Location />);
-
-    expect(
-      screen.queryByRole('button', { name: 'Next card' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('does not present the hotel as the ceremony place', () => {
-    render(<Location />);
-
-    expect(screen.getByText(/ceremony place here once/)).toBeInTheDocument();
-    expect(WEDDING_EVENT.location).toMatch(/ceremony place to be announced/);
+  it('sends calendar guests to the church first', () => {
+    expect(WEDDING_EVENT.location).toMatch(/^Saint Michael/);
+    expect(WEDDING_EVENT.details).toMatch(/Grand Summit Hotel/);
   });
 });

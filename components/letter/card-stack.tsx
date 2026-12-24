@@ -45,8 +45,8 @@ const THROW_THRESHOLD = 160;
 
 /**
  * One card in a draggable deck, after the Motion card stack example
- * (motion.dev/examples/react-card-stack). Used by the venue deck in
- * location.tsx and the stacked prints in Our Story.
+ * (motion.dev/examples/react-card-stack). Used by the stacked prints in Our
+ * Story.
  *
  * Two nested motion elements so the two motions never fight over `rotate`:
  * the outer one animates the card's resting place in the deck (depth peek,
@@ -88,8 +88,6 @@ export function StackCard({
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const lift = useMotionValue(0);
-  /** A lone card has nothing to shuffle to, so it does not drag. */
-  const canThrow = isFront && layout.count > 1;
   const dragRotate = useTransform(x, [-240, 240], reduce ? [0, 0] : [-14, 14]);
   /** Set once a drag starts, so the click that ends it can be swallowed: a
       card holding a button (a print that opens the lightbox) must not fire
@@ -169,11 +167,10 @@ export function StackCard({
       <motion.div
         className={cn(
           stretch && 'size-full',
-          canThrow && 'cursor-grab active:cursor-grabbing',
-          !isFront && 'cursor-pointer',
+          isFront ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
         )}
         style={{ x, y: lift, rotate: dragRotate }}
-        drag={canThrow ? 'x' : false}
+        drag={isFront ? 'x' : false}
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.9}
         dragMomentum={false}

@@ -18,13 +18,14 @@ type IdleWindow = Window & {
 };
 
 type DeferredMapProps = {
-  active: boolean;
+  /** Must set the height: the box is reserved before the map loads. */
+  className: string;
   src: string;
   title: string;
 };
 
 /** Reserves the map card while moving iframe creation out of active scrolling. */
-export function DeferredMap({ active, src, title }: DeferredMapProps) {
+export function DeferredMap({ className, src, title }: DeferredMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -73,16 +74,16 @@ export function DeferredMap({ active, src, title }: DeferredMapProps) {
   return (
     <div
       ref={containerRef}
-      className="mt-4 h-[20rem] overflow-hidden rounded-md border border-ink/15 md:h-[24rem]"
+      className={cn(
+        'overflow-hidden rounded-md border border-ink/15',
+        className,
+      )}
     >
       {mounted ? (
         <iframe
           title={title}
           src={src}
-          className={cn(
-            'block size-full border-0',
-            !active && 'pointer-events-none',
-          )}
+          className="block size-full border-0"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           allowFullScreen

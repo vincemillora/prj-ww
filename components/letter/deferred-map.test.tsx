@@ -48,12 +48,12 @@ describe('DeferredMap', () => {
 
     render(
       <DeferredMap
-        title="Map — Anvy"
+        title="Map: Church"
         src="https://maps.example/embed"
-        active
+        className="h-40"
       />,
     );
-    expect(screen.queryByTitle('Map — Anvy')).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Map: Church')).not.toBeInTheDocument();
 
     act(() => {
       intersectionCallback(
@@ -61,12 +61,12 @@ describe('DeferredMap', () => {
         {} as IntersectionObserver,
       );
     });
-    expect(screen.queryByTitle('Map — Anvy')).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Map: Church')).not.toBeInTheDocument();
 
     act(() => {
       idleCallback({ didTimeout: false, timeRemaining: () => 10 });
     });
-    expect(screen.getByTitle('Map — Anvy')).toHaveAttribute(
+    expect(screen.getByTitle('Map: Church')).toHaveAttribute(
       'src',
       'https://maps.example/embed',
     );
@@ -83,9 +83,9 @@ describe('DeferredMap', () => {
 
     render(
       <DeferredMap
-        title="Map — Anvy"
+        title="Map: Church"
         src="https://maps.example/embed"
-        active
+        className="h-40"
       />,
     );
     act(() => {
@@ -98,6 +98,6 @@ describe('DeferredMap', () => {
       vi.advanceTimersByTime(150);
     });
 
-    expect(screen.getByTitle('Map — Anvy')).toBeInTheDocument();
+    expect(screen.getByTitle('Map: Church')).toBeInTheDocument();
   });
 });

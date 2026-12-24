@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 const AUTO_ADVANCE_MS = 4000;
 
 /**
- * Several prints for one memory, stacked like the venue deck in location.tsx:
+ * Several prints for one memory, in a draggable stack (see card-stack.tsx):
  * throw the front print sideways to send it to the back, or tap a peeking
  * print (or a dot) to pull it forward. The deck is dealt once, when it reaches
  * the viewport, so it arrives as one print and fans out to show there are more.
@@ -66,8 +66,8 @@ export function PolaroidStack({
     return () => window.clearTimeout(timer);
   }, [autoAdvance, frontIndex]);
 
-  // Wider tilts than the venue deck: a print is narrow, so a small turn alone
-  // would hide the one behind it. The tilt is what shows there is a second.
+  // Wide tilts: a print is narrow, so a small turn alone would hide the one
+  // behind it. The tilt is what shows there is a second.
   // A shorter throw too, since the column is narrow and clipped by the list.
   // Only the first three behind the front fan out; the rest wait squared up
   // behind them, so an eight-print memory looks like a pile, not a tower.

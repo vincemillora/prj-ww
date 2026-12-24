@@ -2,7 +2,7 @@ import { Car, MapPin, Phone, Star } from 'lucide-react';
 
 import { HandDrawnFrame } from '@/components/letter/hand-drawn-frame';
 import { InViewReveal } from '@/components/letter/in-view-reveal';
-import { letterButton } from '@/components/letter/letter-button';
+import { MapsButton } from '@/components/letter/maps-button';
 import { BEAT } from '@/components/letter/motion-tokens';
 import { SectionHeading } from '@/components/letter/section-heading';
 import {
@@ -12,6 +12,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { mapsSearchUrl } from '@/lib/maps';
+import { WEDDING_CITY } from '@/lib/wedding';
 
 /**
  * Recommended hotels — white section after Location. Same header pattern as
@@ -52,10 +54,9 @@ const HOTELS: Hotel[] = [
     tag: 'About 1 km from the reception',
     blurb:
       'A comfortable city hotel with an outdoor pool, a breakfast buffet and parking, a short ride from the reception.',
-    address: 'San Miguel St. cor. J. Catolico St., General Santos City',
+    address: `San Miguel St. cor. J. Catolico St., ${WEDDING_CITY}`,
     phone: '+63 83 552 1111',
-    maps:
-      'https://www.google.com/maps/search/?api=1&query=Greenleaf+Hotel+Gensan+General+Santos+City',
+    maps: mapsSearchUrl(`Greenleaf Hotel Gensan ${WEDDING_CITY}`),
   },
   {
     name: 'Microtel by Wyndham General Santos',
@@ -64,11 +65,11 @@ const HOTELS: Hotel[] = [
     tag: 'About 1 km from the reception',
     blurb:
       'A simple, comfortable city hotel near SM City General Santos, handy if you are flying in and would like to stay in town.',
-    address: 'Valley High Complex, National Highway, General Santos City',
+    address: `Valley High Complex, National Highway, ${WEDDING_CITY}`,
     // About 1.1 km from Grand Summit Hotel on Kayak (Dec 2026). No `travel`
     // row: the drive time itself is not confirmed.
     phone: '+63 83 553 8080',
-    maps: 'https://www.google.com/maps/search/?api=1&query=Microtel+by+Wyndham+General+Santos',
+    maps: mapsSearchUrl('Microtel by Wyndham General Santos'),
   },
 ];
 
@@ -230,15 +231,7 @@ export function Hotels() {
                       blurb or address above them run to. `pt-4` keeps a floor
                       of breathing room when the text nearly fills the card. */}
                   <div className="mt-4 sm:mt-auto sm:pt-4">
-                    <a
-                      href={h.maps}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={letterButton()}
-                    >
-                      <MapPin aria-hidden strokeWidth={1.5} />
-                      Open in Google Maps
-                    </a>
+                    <MapsButton href={h.maps} place={h.name} />
                   </div>
                 </CardContent>
               </Card>

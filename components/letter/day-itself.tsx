@@ -10,12 +10,17 @@ import {
   AttirePlate,
 } from '@/components/letter/attire-guide';
 import { HandDrawnFrameLong } from '@/components/letter/hand-drawn-frame';
+import {
+  Illustration,
+  type IllustrationName,
+} from '@/components/letter/illustration';
 import { InViewReveal } from '@/components/letter/in-view-reveal';
 import { OrnamentDrift } from '@/components/letter/ornament-drift';
 import { RsvpEnvelope } from '@/components/letter/rsvp-envelope';
 import { SectionHeading } from '@/components/letter/section-heading';
 import { Card } from '@/components/ui/card';
 import { TypedText } from '@/components/letter/typed-text';
+import { CEREMONY_VENUE } from '@/lib/wedding';
 
 /**
  * The day itself — a full-bleed section standing on the RSVP's floral artwork,
@@ -48,21 +53,6 @@ import { TypedText } from '@/components/letter/typed-text';
  */
 
 /**
- * Hand-drawn illustrations from `public/icons/hand_drawn/wedding_2`. Intrinsic
- * sizes come from each asset's viewBox — they are rendered at a fixed height
- * with `w-auto`, so the differing aspect ratios stay honest.
- */
-const ILLOS = {
-  arrive: { src: 'church.svg', width: 115, height: 123 },
-  ceremony: { src: 'floral-arch.svg', width: 92, height: 92 },
-  cocktails: { src: 'cocktails-two-glasses.svg', width: 112, height: 105 },
-  dinner: { src: 'wedding-cake-tiered.svg', width: 108, height: 100 },
-  dance: { src: 'dancing-couple-bride-groom.svg', width: 101, height: 105 },
-} as const;
-
-type EventIllo = keyof typeof ILLOS;
-
-/**
  * Only the first event carries a time. Guests arrive at a fixed hour — that is
  * the one thing they need to plan around; everything after it runs when it
  * runs, so no other row gets a clock. Do NOT add times back to the rest.
@@ -77,12 +67,12 @@ const EVENTS: {
   time?: string;
   what: string;
   detail: string;
-  illo: EventIllo;
+  illo: IllustrationName;
 }[] = [
-  { time: '2:00 pm', what: 'Guests arrive', detail: 'Welcome drinks as you settle in.', illo: 'arrive' },
-  { what: 'Ceremony', detail: 'Place to be announced.', illo: 'ceremony' },
+  { time: '2:00 pm', what: 'Guests arrive', detail: 'At the church, before the ceremony.', illo: 'church' },
+  { what: 'Ceremony', detail: `At ${CEREMONY_VENUE}.`, illo: 'arch' },
   { what: 'Cocktails & photos', detail: 'Canapés and a string quartet.', illo: 'cocktails' },
-  { what: 'Dinner', detail: 'Four seasonal courses at the reception.', illo: 'dinner' },
+  { what: 'Dinner', detail: 'Four seasonal courses at the reception.', illo: 'cake' },
   { what: 'First dance & party', detail: 'The dance floor opens.', illo: 'dance' },
 ];
 
@@ -324,7 +314,7 @@ export function DayItself() {
                       : 'md:order-1 md:justify-end'
                   )}
                 >
-                  <EventIllustration illo={e.illo} />
+                  <Illustration name={e.illo} className="h-30 md:h-32" />
                 </div>
 
                 {/* Spacer for the centre rail track (md grid middle column). */}
@@ -384,12 +374,10 @@ export function DayItself() {
             className="relative hidden pt-8 md:flex md:justify-center"
             distance={24}
           >
-            <Image
-              src="/icons/hand_drawn/wedding_2/wedding-car-couple.svg"
+            <Illustration
+              name="car"
               alt="Getaway car"
-              width={99}
-              height={99}
-              className="h-20 w-auto opacity-80 md:h-32"
+              className="h-20 md:h-32"
             />
           </OrnamentDrift>
           </div>
@@ -587,24 +575,5 @@ function Sheet({
       <HandDrawnFrameLong tone={tone} />
       {children}
     </div>
-  );
-}
-
-/**
- * Hand-drawn illustration for one event. Same treatment as the getaway car at
- * the end of the rail: the asset's own ink, softened slightly, at a fixed
- * height so every row lines up regardless of the drawing's aspect ratio.
- */
-function EventIllustration({ illo }: { illo: EventIllo }) {
-  const { src, width, height } = ILLOS[illo];
-  return (
-    <Image
-      src={`/icons/hand_drawn/wedding_2/${src}`}
-      alt=""
-      aria-hidden
-      width={width}
-      height={height}
-      className="h-30 w-auto opacity-80 md:h-32"
-    />
   );
 }
