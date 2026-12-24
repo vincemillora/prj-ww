@@ -8,9 +8,10 @@ import { InViewReveal } from '@/components/letter/in-view-reveal';
 import { BEAT, EXIT_S, LETTER_EASE } from '@/components/letter/motion-tokens';
 import { SectionHeading } from '@/components/letter/section-heading';
 import {
+  CEREMONY_VENUE,
+  RECEPTION_VENUE,
   RSVP_DEADLINE_LABEL,
-  WEDDING_VENUE,
-  WEDDING_VENUE_CITY,
+  WEDDING_CITY,
 } from '@/lib/wedding';
 
 /**
@@ -56,8 +57,8 @@ const FAQS: { id: string; q: string; a: string; hidden?: boolean }[] = [
   },
   {
     id: 'venue',
-    q: 'Where is the venue, and where can I stay?',
-    a: `The reception is at ${WEDDING_VENUE} in ${WEDDING_VENUE_CITY}. You’ll find the address and a map in “Where we’ll be” above. Our recommended hotels are just below it. We’ll post the ceremony place on this page once it’s set.`,
+    q: 'Where are the ceremony and reception, and where can I stay?',
+    a: `The ceremony is at ${CEREMONY_VENUE}, and the reception follows at ${RECEPTION_VENUE}. Both are in ${WEDDING_CITY}. You’ll find each address and map in “Where we’ll be” above, with our recommended hotels just below.`,
   },
   {
     id: 'gifts',

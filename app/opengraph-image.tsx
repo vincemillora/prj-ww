@@ -6,7 +6,7 @@ import {
   COUPLE,
   SITE_TITLE,
   WEDDING_MONTH_LABEL,
-  WEDDING_VENUE,
+  WEDDING_CITY,
 } from '@/lib/wedding';
 
 /**
@@ -129,7 +129,7 @@ export default async function OpengraphImage() {
             paddingTop: 28,
           }}
         >
-          {`${WEDDING_MONTH_LABEL}  ·  ${WEDDING_VENUE}`}
+          {`${WEDDING_MONTH_LABEL}  ·  ${WEDDING_CITY}`}
         </div>
       </div>
     ),
