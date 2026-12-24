@@ -58,7 +58,6 @@ const ILLOS = {
   cocktails: { src: 'cocktails-two-glasses.svg', width: 112, height: 105 },
   dinner: { src: 'wedding-cake-tiered.svg', width: 108, height: 100 },
   dance: { src: 'dancing-couple-bride-groom.svg', width: 101, height: 105 },
-  fireworks: { src: 'fireworks.svg', width: 108, height: 104 },
 } as const;
 
 type EventIllo = keyof typeof ILLOS;
@@ -80,19 +79,18 @@ const EVENTS: {
   detail: string;
   illo: EventIllo;
 }[] = [
-  { time: '2:00 pm', what: 'Guests arrive', detail: 'Welcome drinks on the terrace.', illo: 'arrive' },
-  { what: 'Ceremony', detail: 'In the garden, weather permitting.', illo: 'ceremony' },
+  { time: '2:00 pm', what: 'Guests arrive', detail: 'Welcome drinks as you settle in.', illo: 'arrive' },
+  { what: 'Ceremony', detail: 'Place to be announced.', illo: 'ceremony' },
   { what: 'Cocktails & photos', detail: 'Canapés and a string quartet.', illo: 'cocktails' },
-  { what: 'Dinner', detail: 'Four seasonal courses in the Garden House.', illo: 'dinner' },
+  { what: 'Dinner', detail: 'Four seasonal courses at the reception.', illo: 'dinner' },
   { what: 'First dance & party', detail: 'The dance floor opens.', illo: 'dance' },
-  { what: 'Fireworks', detail: 'One last hurrah on the lawn.', illo: 'fireworks' },
 ];
 
 /**
- * Off while the dress-code line ("Semi-formal — beach wedding") is not final.
- * Hides the closing lace block that carries AttireNotes; flip back to restore.
+ * Shows the closing lace block that carries AttireNotes (the dress-code line).
+ * Set to false to hide it again if the wording is ever in flux.
  */
-const SHOW_ATTIRE_NOTES = false;
+const SHOW_ATTIRE_NOTES = true;
 
 export function DayItself() {
   return (

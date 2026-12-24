@@ -1,11 +1,12 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import Image from 'next/image';
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { motion, useInView } from 'motion/react';
 
 import { cn } from '@/lib/utils';
-import { WEDDING_VENUE } from '@/lib/wedding';
+import { WEDDING_VENUE, WEDDING_VENUE_CITY } from '@/lib/wedding';
 import {
   peekRoom,
   StackCard,
@@ -30,48 +31,44 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
+/** Google Maps search text. A name search, so no coordinates to keep in sync. */
+const MAPS_QUERY = encodeURIComponent(
+  `${WEDDING_VENUE} General Santos, Honorio Arriola St, General Santos City`,
+);
+
 const VENUE = {
   name: WEDDING_VENUE,
-  tag: 'Ceremony & reception',
-  address: 'Gumasa, Glan, Sarangani, Philippines',
+  tag: 'Reception',
+  address: `Honorio Arriola St. cor. Arradaza St., ${WEDDING_VENUE_CITY}, Philippines`,
   /* Sits under the map, directly above the maps link. Interpolates the venue
      name so it can't drift from WEDDING_VENUE. */
-  caption: `Join us at ${WEDDING_VENUE} as we exchange our vows, surrounded by the people we love most.`,
-  embed:
-    'https://www.google.com/maps?q=Anvy+Beach+Resort&ll=5.8086321,125.1743154&z=17&output=embed',
-  maps:
-    'https://www.google.com/maps/place/Anvy+Beach+Resort+(Resort+Hotel)/@5.8086321,125.1743154,17z/data=!3m1!4b1!4m6!3m5!1s0x32f7abe38273c2df:0x97f91a6833d5039d!8m2!3d5.8086321!4d125.1743154!16s%2Fg%2F11j8l9rqnb',
+  caption: `Join us at ${WEDDING_VENUE} for dinner and dancing after the ceremony. We’ll share the ceremony place here once it’s set.`,
+  embed: `https://www.google.com/maps?q=${MAPS_QUERY}&z=17&output=embed`,
+  maps: `https://www.google.com/maps/search/?api=1&query=${MAPS_QUERY}`,
 };
 
 /**
- * Off while the venue is still being decided: the section shows a single
- * "to be decided" card (VenueTbd) instead of the map-and-photos deck. The deck,
- * VENUE and PHOTOS are kept as-is so flipping this back is the whole change.
+ * On now that the reception venue is set. Turn it off to go back to the single
+ * "to be decided" card (VenueTbd) in place of the map deck.
  */
-const VENUE_CONFIRMED = false;
+const VENUE_CONFIRMED = true;
 
 /**
- * Temporary photo slots stacked behind the venue card. Add real local files
- * under `/public/venue/` when they are ready.
+ * Venue photos stacked behind the map card, in deck order. Files live in
+ * `/public/venue/`. Empty until there are photos of the reception hotel, so
+ * guests see the map card alone. Adding entries here brings back the fanned
+ * deck and its pager. (The `anvy-*.jpg` files there show the previous venue.)
+ *
+ * `caption` names the pager dot for screen readers; `alt` describes the photo
+ * itself. `position` sets which part stays in frame when `object-cover` crops.
  */
-const PHOTOS = [
-  {
-    id: 'shoreline',
-    caption: 'the shoreline',
-  },
-  {
-    id: 'pavilion',
-    caption: 'the pavilion',
-  },
-  {
-    id: 'lawn',
-    caption: 'reception lawn',
-  },
-  {
-    id: 'sunset',
-    caption: 'sunset over the bay',
-  },
-];
+const PHOTOS: {
+  id: string;
+  src: string;
+  caption: string;
+  alt: string;
+  position?: string;
+}[] = [];
 
 /**
  * The deck's running order, and the order the pager dots are drawn in. It is
@@ -80,6 +77,8 @@ const PHOTOS = [
  */
 const DECK = ['venue', ...PHOTOS.map((p) => p.id)];
 const COUNT = DECK.length;
+/** One card is not a deck: no pager, and nothing to announce as a stack. */
+const HAS_PHOTOS = COUNT > 1;
 
 /** Dot labels, keyed by card id — used by the pager buttons under the stack. */
 const LABELS: Record<string, string> = {
@@ -102,6 +101,9 @@ const LAYOUT: StackLayout = {
   peek: PEEK,
   shrink: SHRINK,
   tilts: TILTS,
+  // With eight cards the fan would grow a tall, shrinking tail; cards deeper
+  // than this sit squared up behind the last fanned one.
+  maxDepth: TILTS.length - 1,
 };
 /** Room under the stack for the deepest card's peek. */
 const PEEK_ROOM = peekRoom(LAYOUT);
@@ -185,7 +187,7 @@ export function Location() {
 
 /**
  * The confirmed-venue body: the map card leading a deck of venue photos, with
- * the pager under it. Parked behind VENUE_CONFIRMED until the venue is set.
+ * the pager under it. With no PHOTOS it is just the map card, without a pager.
  */
 function VenueDeck() {
   /** Which card in DECK is currently in front. Everything else derives. */
@@ -230,7 +232,7 @@ function VenueDeck() {
               edge doesn't collide with whatever follows. The inner element is
               the positioning context: its height comes from the venue card,
               which stays in normal flow while every photo card is absolutely
-              stretched over it — that keeps all five cards the same box no
+              stretched over it — that keeps every card the same box no
               matter which one is currently in front. */}
           <motion.div
             // MOTION_REDUCE_SAFE, not a `reduce` branch: this wrapper starts at
@@ -251,8 +253,8 @@ function VenueDeck() {
               ref={stackRef}
               className="relative"
               role="group"
-              aria-roledescription="card stack"
-              aria-label={`${VENUE.name} — map and photos`}
+              aria-roledescription={HAS_PHOTOS ? 'card stack' : undefined}
+              aria-label={`${VENUE.name} — ${HAS_PHOTOS ? 'map and photos' : 'map'}`}
             >
               <StackCard
                 layout={LAYOUT}
@@ -369,11 +371,24 @@ function VenueDeck() {
                       'relative size-full overflow-hidden bg-ink shadow-[0_20px_44px_-26px_color-mix(in_srgb,var(--ink)_45%,transparent)] select-none',
                     )}
                   >
-                    <div className="flex size-full items-center justify-center bg-[repeating-linear-gradient(45deg,var(--paper),var(--paper)_1px,transparent_1px,transparent_10px)]">
-                      <span className="font-mono text-micro uppercase tracking-[0.14em] text-paper">
-                        photo · {photo.caption}
-                      </span>
-                    </div>
+                    {/* `fill` + `object-cover`: every card shares the venue
+                        card's box, so each photo crops to it. `draggable` off
+                        so a drag throws the card instead of starting the
+                        browser's native image drag. Sizes match the deck's
+                        widest column (48rem at lg). */}
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      draggable={false}
+                      sizes="(min-width: 1024px) 48rem, (min-width: 768px) 42rem, 100vw"
+                      className="pointer-events-none object-cover"
+                      style={
+                        photo.position
+                          ? { objectPosition: photo.position }
+                          : undefined
+                      }
+                    />
                   </div>
                 </StackCard>
               ))}
@@ -383,35 +398,37 @@ function VenueDeck() {
           {/* Pager. Doubles as the accessible control for the deck: dragging
               is pointer-only, these are not. The deck wraps in both
               directions, so neither chevron is ever disabled. */}
-          <div className="mt-6 flex items-center justify-center gap-3">
-            <button type="button" onClick={goPrev} className={PAGER_ARROW}>
-              <ChevronLeft aria-hidden className="size-5" strokeWidth={1.5} />
-              <span className="sr-only">Previous card</span>
-            </button>
+          {HAS_PHOTOS && (
+            <div className="mt-6 flex items-center justify-center gap-3">
+              <button type="button" onClick={goPrev} className={PAGER_ARROW}>
+                <ChevronLeft aria-hidden className="size-5" strokeWidth={1.5} />
+                <span className="sr-only">Previous card</span>
+              </button>
 
-            <div className="flex items-center gap-2.5">
-              {DECK.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => bringToFront(id)}
-                  aria-current={front === id}
-                  className={cn(
-                    'size-2.5 rounded-full border border-ink transition-colors',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
-                    front === id ? 'bg-ink' : 'bg-transparent',
-                  )}
-                >
-                  <span className="sr-only">Show {LABELS[id]}</span>
-                </button>
-              ))}
+              <div className="flex items-center gap-2.5">
+                {DECK.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => bringToFront(id)}
+                    aria-current={front === id}
+                    className={cn(
+                      'size-2.5 rounded-full border border-ink transition-colors',
+                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                      front === id ? 'bg-ink' : 'bg-transparent',
+                    )}
+                  >
+                    <span className="sr-only">Show {LABELS[id]}</span>
+                  </button>
+                ))}
+              </div>
+
+              <button type="button" onClick={goNext} className={PAGER_ARROW}>
+                <ChevronRight aria-hidden className="size-5" strokeWidth={1.5} />
+                <span className="sr-only">Next card</span>
+              </button>
             </div>
-
-            <button type="button" onClick={goNext} className={PAGER_ARROW}>
-              <ChevronRight aria-hidden className="size-5" strokeWidth={1.5} />
-              <span className="sr-only">Next card</span>
-            </button>
-          </div>
+          )}
         </div>
       </div>
     </>

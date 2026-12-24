@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Baby, UserRound } from "lucide-react";
+import { UsersRound } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { submitRsvp, type RsvpState } from "@/app/actions/submit-rsvp";
 import { cn } from "@/lib/utils";
@@ -100,8 +100,9 @@ export function RsvpForm({
 }) {
   const [state, action, pending] = useActionState(submitRsvp, initial);
   const [status, setStatus] = useState<RsvpStatusChoice>("");
-  const [adults, setAdults] = useState(1);
-  const [kids, setKids] = useState(0);
+  // One head-count for the whole party, the invitee included. There is no
+  // adults/kids split: the celebration is adults-only, so every seat is a guest.
+  const [guests, setGuests] = useState(1);
   const [dietaryOther, setDietaryOther] = useState(false);
   // Which companion cards have their "Something else" field open, by slug.
   const [companionOther, setCompanionOther] = useState<Record<string, boolean>>(
@@ -121,19 +122,19 @@ export function RsvpForm({
   // exist on the client — and taking it at submit time means an edit made while
   // the request is in flight cannot change what we read back.
   const [sent, setSent] = useState<ReplySummary | null>(null);
-  const partySize = adults + kids;
+  const partySize = guests;
   const overCapacity = status === "going" && partySize > maxGuests;
-  // A one-seat invitation has nothing to count: the guest is adult 1 and there
-  // is no room for anyone else, so the counters would be four dead buttons
+  // A one-seat invitation has nothing to count: the guest is guest 1 and there
+  // is no room for anyone else, so the counter would be two dead buttons
   // asking a question with a single possible answer.
   const solo = maxGuests === 1;
 
   /**
-   * Everyone in the party except the invitee, who is adult 1 and answers for
+   * Everyone in the party except the invitee, who is guest 1 and answers for
    * themselves in the section above. Slugs are stable per position, so a card
-   * keeps its answers when the count of the OTHER kind changes.
+   * keeps its answers when the count goes down and back up.
    */
-  const companions = buildCompanionFields(adults, kids);
+  const companions = buildCompanionFields(guests);
 
   /**
    * Everything still standing between the guest and a sent reply, in the order
@@ -143,8 +144,7 @@ export function RsvpForm({
    */
   const missing = getMissingRsvpFields({
     status,
-    adults,
-    kids,
+    guests,
     maxGuests,
     companionNames,
   });
@@ -178,8 +178,7 @@ export function RsvpForm({
               sent ??
               buildFallbackSummary({
                 status,
-                adults,
-                kids,
+                guests,
                 companions,
                 companionNames,
               })
@@ -271,51 +270,25 @@ export function RsvpForm({
               </Section>
 
               {solo ? (
-                // The counts still post, so the server reads a one-seat reply the
+                // The count still posts, so the server reads a one-seat reply the
                 // same way it reads every other one.
-                <>
-                  <input type="hidden" name="adults" value={adults} />
-                  <input type="hidden" name="kids" value={kids} />
-                </>
+                <input type="hidden" name="adults" value={guests} />
               ) : (
                 <Section title="Who is coming?" required>
-                  {/* One counter per row on a phone, the two abreast from `sm`
-                      up. Side by side they need 268px of hard minimum — 44px a
-                      button, 32px a readout, plus the gaps between them — and
-                      Tailwind's `grid-cols-2` is `minmax(0, 1fr)`, so on a 320px
-                      screen the columns shrank UNDER their content rather than
-                      scrolling, and the card's `overflow-hidden` clipped the
-                      right-hand "+" clean off. Stacked, each counter gets the
-                      whole column at any width.
-
-                      From `sm` the gap BETWEEN the two counters stays wider than
-                      the gap inside each one — without that contrast the four
-                      round buttons read as one run of four rather than as two
-                      separate counts. */}
-                  <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
-                    <Stepper
-                      label="Adults"
-                      icon={UserRound}
-                      name="adults"
-                      value={adults}
-                      setValue={setAdults}
-                      min={1}
-                      max={maxGuests}
-                      canIncrement={partySize < maxGuests}
-                      error={state.fieldErrors?.adults}
-                    />
-                    <Stepper
-                      label="Kids"
-                      icon={Baby}
-                      name="kids"
-                      value={kids}
-                      setValue={setKids}
-                      min={0}
-                      max={maxGuests}
-                      canIncrement={partySize < maxGuests}
-                      error={state.fieldErrors?.kids}
-                    />
-                  </div>
+                  {/* One head-count for the party. The field still posts as
+                      `adults` (the column it is stored in); there is no kids
+                      count any more. */}
+                  <Stepper
+                    label="Guests"
+                    icon={UsersRound}
+                    name="adults"
+                    value={guests}
+                    setValue={setGuests}
+                    min={1}
+                    max={maxGuests}
+                    canIncrement={partySize < maxGuests}
+                    error={state.fieldErrors?.adults}
+                  />
                   <p
                     aria-live="polite"
                     className={cn(
@@ -352,7 +325,6 @@ export function RsvpForm({
                                 <CompanionFields
                                   slug={c.slug}
                                   label={c.label}
-                                  kind={c.kind}
                                   name={companionNames[c.slug] ?? ""}
                                   onName={(v) =>
                                     setCompanionNames((prev) => ({

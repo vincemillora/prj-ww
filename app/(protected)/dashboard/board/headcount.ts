@@ -1,7 +1,8 @@
 import type { GuestRow } from "@/app/(protected)/dashboard/board/types";
 
 /**
- * Seats a card occupies. A "going" reply counts its party (adults + kids);
+ * Seats a card occupies. A "going" reply counts its party (adults + kids,
+ * so a reply saved before the single guest count still adds up);
  * Awaiting/Declined count the full seat allotment (maxGuests) — a declined
  * family of 4 means 4 people are out, and an awaited one means 4 pending.
  * Mirrors `headcount` so a card's number agrees with its column total.
@@ -23,10 +24,11 @@ export function headcount(cards: GuestRow[]): number {
   );
 }
 
-/** "2 adults · 1 kid" — zero/none parts hidden; empty string when nothing to show. */
+/**
+ * "3 guests" — the party as one count (adults + kids, so older replies that
+ * still have kids add up). Empty string when nothing to show.
+ */
 export function partyBreakdown(adults: number | null, kids: number | null): string {
-  const parts: string[] = [];
-  if (adults != null && adults > 0) parts.push(`${adults} adult${adults === 1 ? "" : "s"}`);
-  if (kids != null && kids > 0) parts.push(`${kids} kid${kids === 1 ? "" : "s"}`);
-  return parts.join(" · ");
+  const total = (adults ?? 0) + (kids ?? 0);
+  return total > 0 ? `${total} guest${total === 1 ? "" : "s"}` : "";
 }

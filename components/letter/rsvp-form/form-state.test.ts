@@ -7,13 +7,15 @@ import {
 } from "@/components/letter/rsvp-form/form-state";
 
 describe("buildCompanionFields", () => {
-  it("keeps the invitee as adult one and creates stable companion slugs", () => {
-    expect(buildCompanionFields(3, 2)).toEqual([
-      { slug: "adult-2", label: "Adult 2", kind: "adult" },
-      { slug: "adult-3", label: "Adult 3", kind: "adult" },
-      { slug: "kid-1", label: "Kid 1", kind: "kid" },
-      { slug: "kid-2", label: "Kid 2", kind: "kid" },
+  it("keeps the invitee as guest one and creates stable companion slugs", () => {
+    expect(buildCompanionFields(3)).toEqual([
+      { slug: "adult-2", label: "Guest 2", kind: "adult" },
+      { slug: "adult-3", label: "Guest 3", kind: "adult" },
     ]);
+  });
+
+  it("has no companions for a party of one", () => {
+    expect(buildCompanionFields(1)).toEqual([]);
   });
 });
 
@@ -22,8 +24,7 @@ describe("RSVP completeness", () => {
     expect(
       getMissingRsvpFields({
         status: "",
-        adults: 1,
-        kids: 0,
+        guests: 1,
         maxGuests: 2,
         companionNames: {},
       }),
@@ -34,13 +35,12 @@ describe("RSVP completeness", () => {
     expect(
       getMissingRsvpFields({
         status: "going",
-        adults: 2,
-        kids: 1,
+        guests: 3,
         maxGuests: 2,
         companionNames: { "adult-2": "Marites" },
       }),
     ).toEqual([
-      { field: "kid-1-name", message: "Add a name for Kid 1." },
+      { field: "adult-3-name", message: "Add a name for Guest 3." },
       {
         field: "party",
         message: "We've saved 2 seats for you. You've used 1 too many.",
@@ -52,8 +52,7 @@ describe("RSVP completeness", () => {
     expect(
       getMissingRsvpFields({
         status: "not_going",
-        adults: 4,
-        kids: 3,
+        guests: 7,
         maxGuests: 1,
         companionNames: {},
       }),
@@ -75,19 +74,18 @@ describe("capacity and fallback summaries", () => {
   });
 
   it("builds the same going fallback shape rendered by the reply", () => {
-    const companions = buildCompanionFields(2, 1);
+    const companions = buildCompanionFields(3);
     expect(
       buildFallbackSummary({
         status: "going",
-        adults: 2,
-        kids: 1,
+        guests: 3,
         companions,
-        companionNames: { "adult-2": " Marites ", "kid-1": "Nino" },
+        companionNames: { "adult-2": " Marites ", "adult-3": "Nino" },
       }),
     ).toEqual({
       status: "going",
-      adults: 2,
-      kids: 1,
+      adults: 3,
+      kids: 0,
       dietary: [],
       dietaryOther: null,
       guestNote: null,
@@ -100,8 +98,8 @@ describe("capacity and fallback summaries", () => {
           dietaryOther: null,
         },
         {
-          kind: "kid",
-          position: 1,
+          kind: "adult",
+          position: 3,
           name: "Nino",
           dietary: [],
           dietaryOther: null,
@@ -114,9 +112,8 @@ describe("capacity and fallback summaries", () => {
     expect(
       buildFallbackSummary({
         status: "not_going",
-        adults: 2,
-        kids: 1,
-        companions: buildCompanionFields(2, 1),
+        guests: 3,
+        companions: buildCompanionFields(3),
         companionNames: {},
       }),
     ).toMatchObject({

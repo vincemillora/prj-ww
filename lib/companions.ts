@@ -13,9 +13,12 @@ export type CompanionSummary = {
   dietaryOther: string | null;
 };
 
-/** "Adult 2" / "Kid 1" — the same label the guest filled the card in under. */
+/**
+ * "Guest 2", the same label the guest filled the card in under. The form no
+ * longer asks about kids; "Kid N" only appears for a reply saved before that.
+ */
 export function companionLabel(kind: 'adult' | 'kid', position: number): string {
-  return `${kind === 'kid' ? 'Kid' : 'Adult'} ${position}`;
+  return `${kind === 'kid' ? 'Kid' : 'Guest'} ${position}`;
 }
 
 /** Their restrictions as one display string, or '' when they gave none. */

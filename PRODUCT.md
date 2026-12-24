@@ -244,7 +244,11 @@ palette and type do not.
 - Real: the palette, the section structure, the working RSVP pipeline, the admin dashboard.
 - **Placeholder — never present as fact, never invent replacements:**
   - The date `2027-04-10` (`lib/wedding.ts`).
-  - Venue, hotels, and attire content in the letter sections.
+  - The attire picture (`public/attire-guide.webp`), which still shows guests on a beach. The
+    attire text is written for a city hotel; review it once the ceremony place is set.
+  - The ceremony place (not announced yet). The reception venue is real: Grand Summit Hotel,
+    General Santos City (`WEDDING_VENUE` in `lib/wedding.ts`). No photos of it
+    exist yet; `public/venue/anvy-*.jpg` show the previous venue.
   - Our-story text, FAQ answers, gift details.
 - No photographs of the couple exist in the repo yet. Do not fabricate imagery, quotes, vendor
   names, or logistics.

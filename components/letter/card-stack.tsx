@@ -88,6 +88,8 @@ export function StackCard({
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const lift = useMotionValue(0);
+  /** A lone card has nothing to shuffle to, so it does not drag. */
+  const canThrow = isFront && layout.count > 1;
   const dragRotate = useTransform(x, [-240, 240], reduce ? [0, 0] : [-14, 14]);
   /** Set once a drag starts, so the click that ends it can be swallowed: a
       card holding a button (a print that opens the lightbox) must not fire
@@ -167,10 +169,11 @@ export function StackCard({
       <motion.div
         className={cn(
           stretch && 'size-full',
-          isFront ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
+          canThrow && 'cursor-grab active:cursor-grabbing',
+          !isFront && 'cursor-pointer',
         )}
         style={{ x, y: lift, rotate: dragRotate }}
-        drag={isFront ? 'x' : false}
+        drag={canThrow ? 'x' : false}
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.9}
         dragMomentum={false}

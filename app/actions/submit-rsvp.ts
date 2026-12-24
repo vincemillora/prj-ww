@@ -22,9 +22,10 @@ export type RsvpState = ActionState;
  * Behaviour:
  * - Unknown token → `{ ok: false, error }`.
  * - Already answered (status not `pending`) → `{ ok: false, error }` (no overwrite).
- * - `going`: requires `adults` ≥ 1, `adults + kids` ≤ maxGuests, and exactly one
- *   named companion per seat beyond the invitee (`adults - 1` adults + `kids`
- *   kids). A party that does not add up is rejected rather than half-recorded.
+ * - `going`: requires `adults` (the party's single guest count) ≥ 1 and
+ *   ≤ maxGuests, and exactly one named companion per seat beyond the invitee
+ *   (`adults - 1`). `kids` is ignored and stored as 0: the form has no kids
+ *   count. A party that does not add up is rejected rather than half-recorded.
  * - `not_going`: `adults`/`kids` forced to null, dietary cleared, no companions.
  *
  * On success writes status/adults/kids/guestNote/dietary/dietaryOther/respondedAt

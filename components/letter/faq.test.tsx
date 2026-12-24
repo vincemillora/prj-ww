@@ -22,12 +22,12 @@ describe('Faq', () => {
     });
     expect(plusOneQuestion).toHaveAttribute('aria-expanded', 'false');
     expect(
-      screen.queryByText(/Seats are reserved for the names/i),
+      screen.queryByText(/keeping our celebration intimate/i),
     ).not.toBeInTheDocument();
 
     await user.click(plusOneQuestion);
 
-    const plusOneAnswer = screen.getByText(/Seats are reserved for the names/i);
+    const plusOneAnswer = screen.getByText(/keeping our celebration intimate/i);
 
     expect(plusOneQuestion).toHaveAttribute('aria-expanded', 'true');
     expect(plusOneAnswer).toBeInTheDocument();

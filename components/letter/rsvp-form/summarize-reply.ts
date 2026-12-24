@@ -40,7 +40,8 @@ export function summarizeReply(formData: FormData): ReplySummary {
   return {
     status,
     adults: going ? count("adults") : null,
-    kids: going ? count("kids") : null,
+    // The form has one guest count (posted as `adults`) and no kids count.
+    kids: going ? 0 : null,
     dietary: going ? formData.getAll("dietary").map(String) : [],
     dietaryOther: going ? text(formData.get("dietaryOther")) : null,
     guestNote: text(formData.get("guestNote")),

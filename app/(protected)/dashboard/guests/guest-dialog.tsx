@@ -140,16 +140,20 @@ function GuestForm({
   // The server re-checks the same rules in guestCreateSchema/guestUpdateSchema.
   const [status, setStatus] = useState<RsvpStatus>(guest?.status ?? 'pending');
   const [maxGuests, setMaxGuests] = useState(String(guest?.maxGuests ?? 1));
-  const [adults, setAdults] = useState(guest?.adults != null ? String(guest.adults) : '');
-  const [kids, setKids] = useState(guest?.kids != null ? String(guest.kids) : '');
+  // One guest count, posted as `adults`. A reply saved before the adults/kids
+  // split was dropped opens with both summed, and saving stores kids as 0.
+  const [guestCount, setGuestCount] = useState(
+    guest?.adults != null || guest?.kids != null
+      ? String((guest?.adults ?? 0) + (guest?.kids ?? 0))
+      : '',
+  );
   const [labelIds, setLabelIds] = useState<string[]>(guest?.labelIds ?? []);
 
   const { declined, hasCounts, partySize, seats, partyError } = getGuestPartyState({
     mode,
     status,
     maxGuests,
-    adults,
-    kids,
+    guests: guestCount,
     serverError: state.fieldErrors?.partySize,
   });
 
@@ -219,32 +223,20 @@ function GuestForm({
               </Select>
             </GuestField>
           ) : null}
-          <div className="grid grid-cols-2 gap-3">
-            <GuestField label="Adults" error={state.fieldErrors?.adults}>
-              <Input
-                name="adults"
-                type="number"
-                min={0}
-                max={20}
-                placeholder="—"
-                value={declined ? '0' : adults}
-                onChange={(e) => setAdults(e.target.value)}
-                disabled={declined}
-              />
-            </GuestField>
-            <GuestField label="Kids" error={state.fieldErrors?.kids}>
-              <Input
-                name="kids"
-                type="number"
-                min={0}
-                max={20}
-                placeholder="—"
-                value={declined ? '0' : kids}
-                onChange={(e) => setKids(e.target.value)}
-                disabled={declined}
-              />
-            </GuestField>
-          </div>
+          <GuestField label="Guests" error={state.fieldErrors?.adults}>
+            <Input
+              name="adults"
+              type="number"
+              min={0}
+              max={20}
+              placeholder="—"
+              value={declined ? '0' : guestCount}
+              onChange={(e) => setGuestCount(e.target.value)}
+              disabled={declined}
+            />
+          </GuestField>
+          {/* No kids count any more: once a count is set, kids is stored as 0. */}
+          <input type="hidden" name="kids" value={guestCount === '' ? '' : '0'} />
           {partyError ? (
             <p className="text-xs text-destructive">{partyError}</p>
           ) : (
@@ -252,7 +244,7 @@ function GuestForm({
               {declined
                 ? 'Declined — the party count is cleared to 0 on save.'
                 : hasCounts
-                  ? `Party size ${partySize} of ${seats} seat${seats === 1 ? '' : 's'} (adults + kids).`
+                  ? `Party size ${partySize} of ${seats} seat${seats === 1 ? '' : 's'}.`
                   : mode === 'create'
                     ? 'Pre-fill the expected head-count, or leave blank.'
                     : 'No reply yet — leave blank until the party responds.'}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Baby, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { fieldLabel } from "@/components/letter/letter-type";
 import { errorText } from "@/components/letter/rsvp-form/form-style";
 import { DietaryChoices } from "@/components/letter/rsvp-form/dietary-choices";
@@ -28,7 +28,6 @@ import { Textarea } from "@/components/ui/textarea";
 export function CompanionFields({
   slug,
   label,
-  kind,
   name,
   onName,
   onNameBlur,
@@ -38,7 +37,6 @@ export function CompanionFields({
 }: {
   slug: string;
   label: string;
-  kind: "adult" | "kid";
   name: string;
   onName: (value: string) => void;
   onNameBlur: () => void;
@@ -47,9 +45,6 @@ export function CompanionFields({
   onOther: (open: boolean) => void;
 }) {
   const field = `companion.${slug}`;
-  // Lucide has no child figure; `Baby` is the nearest thing to one, and next to
-  // `UserRound` at this size the pair reads as grown-up / little one.
-  const Icon = kind === "kid" ? Baby : UserRound;
 
   return (
     <FieldSet className="gap-4 rounded-xl border border-ink/20 p-5">
@@ -66,7 +61,7 @@ export function CompanionFields({
         aria-hidden
         className="flex items-center justify-center gap-2 font-sans text-subhead"
       >
-        <Icon aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />
+        <UserRound aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />
         {label}
       </p>
       <Field className="gap-2" data-invalid={nameError}>

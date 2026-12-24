@@ -7,7 +7,11 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { InViewReveal } from '@/components/letter/in-view-reveal';
 import { BEAT, EXIT_S, LETTER_EASE } from '@/components/letter/motion-tokens';
 import { SectionHeading } from '@/components/letter/section-heading';
-import { RSVP_DEADLINE_LABEL } from '@/lib/wedding';
+import {
+  RSVP_DEADLINE_LABEL,
+  WEDDING_VENUE,
+  WEDDING_VENUE_CITY,
+} from '@/lib/wedding';
 
 /**
  * FAQ — white section after Gifts (last in the letter). Same header pattern as
@@ -26,12 +30,12 @@ const FAQS: { id: string; q: string; a: string; hidden?: boolean }[] = [
   {
     id: 'plus-one',
     q: 'Can I bring a plus-one?',
-    a: 'Seats are reserved for the names on your invitation. If your invitation includes extra seats, you’ll see them when you RSVP. Otherwise, we’re keeping it intimate, and we hope you understand.',
+    a: 'We’re keeping our celebration intimate. As much as we would love to share this moment with everyone, our seats are limited and reserved only for the guests named on each invitation. We appreciate your kind understanding.',
   },
   {
     id: 'kids',
     q: 'Are kids welcome?',
-    a: 'We love your little ones. When you RSVP, let us know how many children are coming so we can plan their seats and food.',
+    a: 'We’re keeping our wedding an intimate, adults-only celebration. As much as we adore your little ones and would love to share this moment with them, we hope you’ll take this as a chance to relax, enjoy a well-deserved break, and celebrate with us.',
   },
   {
     id: 'rsvp-deadline',
@@ -53,7 +57,7 @@ const FAQS: { id: string; q: string; a: string; hidden?: boolean }[] = [
   {
     id: 'venue',
     q: 'Where is the venue, and where can I stay?',
-    a: 'We’re still finalising the venue. Once it’s set, we’ll post the address, a map, travel tips and nearby places to stay right here on this page.',
+    a: `The reception is at ${WEDDING_VENUE} in ${WEDDING_VENUE_CITY}. You’ll find the address and a map in “Where we’ll be” above. Our recommended hotels are just below it. We’ll post the ceremony place on this page once it’s set.`,
   },
   {
     id: 'gifts',
