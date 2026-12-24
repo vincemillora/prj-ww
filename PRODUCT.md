@@ -248,6 +248,8 @@ palette and type do not.
   - The date `2027-04-10` (`lib/wedding.ts`).
   - The attire picture (`public/attire-guide.webp`), which still shows guests on a beach. The
     attire text is written for a city hotel; the ceremony is in a church.
+  - The pre-wedding photos (`SHOTS` in `components/letter/prenup.tsx`), borrowed from Our Story
+    until the couple picks the real ones.
   - Our-story text, FAQ answers, gift details.
 - No photographs of the couple exist in the repo yet. Do not fabricate imagery, quotes, vendor
   names, or logistics.

@@ -2,9 +2,7 @@ import { OpeningBackdrop } from '@/components/letter/opening-backdrop';
 // EnvelopeGallery is parked — kept in components/letter/envelope-gallery.tsx for
 // reuse later, intentionally not mounted here.
 // import { EnvelopeGallery } from '@/components/letter/envelope-gallery';
-// Prenup (the film strip) is parked while its photos are placeholders — kept
-// in components/letter/prenup.tsx for reuse later, intentionally not mounted.
-// import { Prenup } from '@/components/letter/prenup';
+import { Prenup } from '@/components/letter/prenup';
 import { DayItself } from '@/components/letter/day-itself';
 import { Location } from '@/components/letter/location';
 import { Hotels } from '@/components/letter/hotels';
@@ -14,7 +12,6 @@ import { Faq } from '@/components/letter/faq';
 import { OurStory } from '@/components/letter/our-story';
 import { WelcomeBand } from '@/components/letter/welcome-band';
 import { FloralBorderPeonies } from '@/components/letter/floral-border-peonies';
-import { StringLightsBand } from '@/components/letter/string-lights-band';
 import { FooterLace } from '@/components/letter/footer-lace';
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
@@ -40,11 +37,9 @@ export function WeddingLetter({ searchParams }: { searchParams: SearchParams }) 
       <OpeningBackdrop />
       <WelcomeBand />
       <OurStory />
-      <StringLightsBand />
       {/* <EnvelopeGallery /> parked here — reinsert to bring the keepsake
           envelope back between Our Story and Prenup. */}
-      {/* <Prenup /> parked here — reinsert to bring the film strip back between
-          Our Story and DayItself. */}
+      <Prenup />
       {/* The attire guide is no longer its own section: DayItself now carries
          the "What to wear" title and both of its sheets. Its content still
          lives in components/letter/attire-guide.tsx, which DayItself imports —

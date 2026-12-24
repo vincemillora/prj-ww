@@ -10,7 +10,9 @@ vi.mock('@/components/letter/welcome-band', () => ({
 vi.mock('@/components/letter/our-story', () => ({
   OurStory: () => <section data-testid="story" />,
 }));
-vi.mock('@/components/letter/prenup', () => ({ Prenup: () => null }));
+vi.mock('@/components/letter/prenup', () => ({
+  Prenup: () => <section data-testid="prenup" />,
+}));
 vi.mock('@/components/letter/day-itself', () => ({ DayItself: () => null }));
 vi.mock('@/components/letter/location', () => ({ Location: () => null }));
 vi.mock('@/components/letter/hotels', () => ({ Hotels: () => null }));
@@ -38,6 +40,16 @@ describe('WeddingLetter', () => {
     expect(welcome.compareDocumentPosition(story)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
+  });
+
+  it('places the pre-wedding photos after Our Story', () => {
+    render(<WeddingLetter searchParams={Promise.resolve({})} />);
+
+    expect(
+      screen
+        .getByTestId('story')
+        .compareDocumentPosition(screen.getByTestId('prenup')),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('places the decorative footer after the FAQ', () => {
