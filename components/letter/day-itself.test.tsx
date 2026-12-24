@@ -73,6 +73,29 @@ describe('DayItself', () => {
     expect(laces[1].parentElement).toHaveTextContent(/Semi-formal/);
   });
 
+  it('puts the drive between the ceremony and the reception', () => {
+    const { container } = render(<DayItself />);
+
+    // Read the drawings, not the titles: those are typed out as they scroll in.
+    const drawings = [...container.querySelectorAll('ol img')].map(
+      (img) => img.getAttribute('src')?.split('/').pop(),
+    );
+    expect(drawings.slice(1, 4)).toEqual([
+      'floral-arch.svg',
+      'wedding-car-couple.svg',
+      'cocktails-two-glasses.svg',
+    ]);
+    // One car only: it marks the drive and is not repeated as an ornament.
+    expect(
+      container.querySelectorAll('img[src*="wedding-car-couple"]'),
+    ).toHaveLength(1);
+    // Guests are told where to be at each of the two places.
+    expect(
+      screen.getByText('Saint Michael the Archangel Parish'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Grand Summit Hotel')).toBeInTheDocument();
+  });
+
   it('gives every sheet its own stacking context', () => {
     const { container } = render(<DayItself />);
 

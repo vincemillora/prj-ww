@@ -15,12 +15,11 @@ import {
   type IllustrationName,
 } from '@/components/letter/illustration';
 import { InViewReveal } from '@/components/letter/in-view-reveal';
-import { OrnamentDrift } from '@/components/letter/ornament-drift';
 import { RsvpEnvelope } from '@/components/letter/rsvp-envelope';
 import { SectionHeading } from '@/components/letter/section-heading';
 import { Card } from '@/components/ui/card';
 import { TypedText } from '@/components/letter/typed-text';
-import { CEREMONY_VENUE } from '@/lib/wedding';
+import { CEREMONY_VENUE, RECEPTION_VENUE } from '@/lib/wedding';
 
 /**
  * The day itself — a full-bleed section standing on the RSVP's floral artwork,
@@ -48,8 +47,8 @@ import { CEREMONY_VENUE } from '@/lib/wedding';
  * the other, with a short horizontal connector from the centre rail to the
  * title. On mobile the rail shifts left, a short connector runs from it to each
  * title, and the illustration sits in the item body AFTER the description. The
- * rail runs from the first event down to the getaway car at the end. Dummy data
- * for now.
+ * rail runs from the first event to the last. Dummy data for now, apart from the
+ * two places.
  */
 
 /**
@@ -58,19 +57,24 @@ import { CEREMONY_VENUE } from '@/lib/wedding';
  * runs, so no other row gets a clock. Do NOT add times back to the rest.
  *
  * MOTION: each event rises as the rail reaches it — this body is a sequence, so a
- * per-item entrance IS the content. The getaway car at the end is the only
- * ornament here, so it is the only thing that also drifts back OUT: it is the
- * joke at the bottom of the rail, and a joke that lingers after you have scrolled
- * past it stops being one.
+ * per-item entrance IS the content.
+ *
+ * The drive has its own row because the day has two places. The getaway car
+ * marks it, so the car is not repeated as an ornament anywhere else on the rail.
+ * "Reception" keeps its capital: the script's small r opens on a hairline, so at
+ * the start of a wrapped line it reads as cut off.
  */
 const EVENTS: {
+  /** Small lines under the title: the hour, then where to be. */
   time?: string;
+  place?: string;
   what: string;
   detail: string;
   illo: IllustrationName;
 }[] = [
-  { time: '2:00 pm', what: 'Guests arrive', detail: 'At the church, before the ceremony.', illo: 'church' },
+  { time: '2:00 pm', place: CEREMONY_VENUE, what: 'Guests arrive', detail: 'At the church, before the ceremony.', illo: 'church' },
   { what: 'Ceremony', detail: `At ${CEREMONY_VENUE}.`, illo: 'arch' },
+  { place: RECEPTION_VENUE, what: 'Travel to the Reception', detail: `From the church to ${RECEPTION_VENUE}.`, illo: 'car' },
   { what: 'Cocktails & photos', detail: 'Canapés and a string quartet.', illo: 'cocktails' },
   { what: 'Dinner', detail: 'Four seasonal courses at the reception.', illo: 'cake' },
   { what: 'First dance & party', detail: 'The dance floor opens.', illo: 'dance' },
@@ -255,11 +259,10 @@ export function DayItself() {
               46rem wrapped short sentences onto two lines on a desktop. */}
           <div className="relative mx-auto max-w-[46rem] lg:max-w-[60rem] xl:max-w-[68rem]">
           {/* The single centre rail: left on mobile, dead-centre on md+. It
-              starts at the first event; on md+ it runs on down to the getaway
-              car, on mobile it stops at the last event (car is hidden). */}
+              starts at the first event and stops at the last. */}
           <span
             aria-hidden
-            className="absolute bottom-1 left-6 top-1 w-0.5 bg-ink md:bottom-32 md:left-1/2 md:-translate-x-1/2"
+            className="absolute bottom-1 left-6 top-1 w-0.5 bg-ink md:left-1/2 md:-translate-x-1/2"
           />
 
           {/*
@@ -349,16 +352,18 @@ export function DayItself() {
                     testId="event-title"
                     text={e.what}
                   />
-                  {/* The hour, as a subtitle under its event. Small caps in the
-                      sans face — the same treatment the dates get on the Our
-                      Story polaroids — so it labels the line without competing
-                      with the handwritten title above it. Only the arrival row
-                      has a `time` at all (see EVENTS). */}
-                  {e.time && (
-                    <p className="mt-1 font-sans text-label font-medium uppercase tracking-[0.16em] text-ink">
-                      {e.time}
+                  {/* The hour and the place, each on its own line. Small caps in the sans face, the
+                      same treatment the dates get on the Our Story polaroids, so
+                      it labels the line without competing with the handwritten
+                      title above it. Most rows have none (see EVENTS). */}
+                  {[e.time, e.place].filter(Boolean).map((line) => (
+                    <p
+                      key={line}
+                      className="mt-1 font-sans text-label font-medium text-balance uppercase tracking-[0.16em] text-ink"
+                    >
+                      {line}
                     </p>
-                  )}
+                  ))}
                   {/* `detail` is hidden while the copy is placeholder; the
                       data stays in EVENTS. Restore with:
                       <p className="mt-2 text-body text-ink">{e.detail}</p> */}
@@ -367,19 +372,6 @@ export function DayItself() {
               );
             })}
           </ol>
-
-          {/* Getaway car — where the rail ends. Hidden on mobile for now; on
-              md+ it hangs off the bottom of the centre rail. */}
-          <OrnamentDrift
-            className="relative hidden pt-8 md:flex md:justify-center"
-            distance={24}
-          >
-            <Illustration
-              name="car"
-              alt="Getaway car"
-              className="h-20 md:h-32"
-            />
-          </OrnamentDrift>
           </div>
         </Sheet>
 

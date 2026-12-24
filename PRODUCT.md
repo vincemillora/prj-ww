@@ -243,8 +243,7 @@ palette and type do not.
 
 - Real: the palette, the section structure, the working RSVP pipeline, the admin dashboard,
   and both places in `lib/wedding.ts`: the ceremony at Saint Michael the Archangel Parish and the
-  reception at Grand Summit Hotel, General Santos City. No photos of either exist yet;
-  `public/venue/anvy-*.jpg` show the previous venue.
+  reception at Grand Summit Hotel, General Santos City. No photos of either exist yet.
 - **Placeholder — never present as fact, never invent replacements:**
   - The date `2027-04-10` (`lib/wedding.ts`).
   - The attire picture (`public/attire-guide.webp`), which still shows guests on a beach. The
