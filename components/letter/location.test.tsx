@@ -23,13 +23,13 @@ describe('Location', () => {
     const [ceremony, reception, ...rest] = screen.getAllByRole('listitem');
     expect(rest).toHaveLength(0);
 
-    expect(within(ceremony).getByText('The ceremony')).toBeInTheDocument();
+    expect(within(ceremony).getByText('The Ceremony')).toBeInTheDocument();
     expect(
       within(ceremony).getByText('Saint Michael the Archangel Parish'),
     ).toBeInTheDocument();
     expect(within(ceremony).getByText(/Yumang St/)).toBeInTheDocument();
 
-    expect(within(reception).getByText('The reception')).toBeInTheDocument();
+    expect(within(reception).getByText('The Reception')).toBeInTheDocument();
     expect(within(reception).getByText('Grand Summit Hotel')).toBeInTheDocument();
     expect(within(reception).getByText(/Honorio Arriola St/)).toBeInTheDocument();
   });

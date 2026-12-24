@@ -41,7 +41,7 @@ const RECEPTION_QUERY = `${RECEPTION_VENUE} General Santos, Honorio Arriola St, 
 const STOPS: Stop[] = [
   {
     id: 'ceremony',
-    title: 'The ceremony',
+    title: 'The Ceremony',
     place: CEREMONY_VENUE,
     street: CEREMONY_STREET,
     note: 'Where we’ll say our vows.',
@@ -56,7 +56,7 @@ const STOPS: Stop[] = [
   },
   {
     id: 'reception',
-    title: 'The reception',
+    title: 'The Reception',
     place: RECEPTION_VENUE,
     street: RECEPTION_STREET,
     note: 'Dinner and dancing after the ceremony.',
@@ -77,8 +77,7 @@ const STOPS: Stop[] = [
  * below is already a pair of cards).
  *
  * MOTION: from `md` up each stop slides in from the side its words are on; on a
- * phone it rises. The car drifts with the scroll, like the one that closes the
- * day's schedule.
+ * phone it rises. The car drifts with the scroll.
  */
 export function Location() {
   return (
